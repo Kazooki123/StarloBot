@@ -21,7 +21,7 @@ class Jokes(commands.Cog):
             else:
                 joke_text = data['joke']
                 
-            embed.add_field(name="Joke for you", value=f"{interaction.author.mention}, here's a joke for you:\n{joke_text}", inline=False)
+            embed.add_field(name="Joke for you", value=f"{interaction.user.mention}, here's a joke for you:\n{joke_text}", inline=False)
             await interaction.response.send_message(embed=embed)
             
         except Exception as e:

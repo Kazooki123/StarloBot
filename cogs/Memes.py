@@ -9,7 +9,7 @@ class Memes(commands.Cog):
         self.bot = bot
         
     @nextcord.slash_command(name="memes", description="Displays funny memes!")
-    async def meme(interaction: nextcord.Interaction):
+    async def meme(self, interaction: nextcord.Interaction):
         response = requests.get("https://api.imgflip.com/get_memes")
         if response.status_code == 200:
             meme_data = response.json()

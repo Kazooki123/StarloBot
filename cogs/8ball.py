@@ -29,7 +29,7 @@ class EightBall(commands.Cog):
         ]
 
         answer = random.choice(responses)
-        await interaction.response.send_message(f"🎱 {interaction.author.mention}: {question}\nAnswer: {answer}")
+        await interaction.response.send_message(f"🎱 {interaction.user.mention}: {question}\nAnswer: {answer}")
 
 
 def setup(bot):

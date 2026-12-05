@@ -9,7 +9,7 @@ class KanyeQuotes(commands.Cog):
         self.bot = bot
 
     @nextcord.slash_command(name="kanye", description="Sends a random quote by Kanye West")
-    async def kanye_quote(interaction: nextcord.Interaction):
+    async def kanye_quote(self, interaction: nextcord.Interaction):
         async with aiohttp.ClientSession() as session:
             try:
                 url = "https://api.kanye.rest/"
