@@ -1,5 +1,5 @@
 import nextcord
-from nextcord.ext import commands, tasks
+from nextcord.ext import commands, application_checks, tasks
 import json
 import datetime
 import logging
@@ -34,7 +34,7 @@ class FunFact(commands.Cog):
     async def send_daily_fact(self):
         fact = await get_random_fact()
         
-        async with self.bot.pg_pool.acquire() as conn:
+        async with self.bot.db_handler.pg_pool.acquire() as conn:
             channels = await conn.fetch("SELECT channel_id FROM fact_channels;")
             for record in channels:
                 channel = self.bot.get_channel(record['channel_id'])
@@ -57,10 +57,10 @@ class FunFact(commands.Cog):
             except Exception as e:
                 logging.error(f"Failed to initialize database: {str(e)}")
 
-    @nextcord.slash_command(name="setfactchannel", description="Set the fact channel")
-    @commands.has_permissions(administrator=True)
+    @nextcord.slash_command(name="setfactchannel", description="Set the fact channel (Admin)")
+    @application_checks.has_permissions(administrator=True)
     async def setfactchannel(self, interaction: nextcord.Interaction):
-        async with self.bot.pg_pool.acquire() as conn:
+        async with self.bot.db_handler.pg_pool.acquire() as conn:
             await conn.execute(
                 """
                 INSERT INTO fact_channels (channel_id)
@@ -70,6 +70,17 @@ class FunFact(commands.Cog):
                 interaction.channel.id
             )
         await interaction.response.send_message("This channel will now receive daily facts!")
+
+    @setfactchannel.error
+    async def setfactchannel_error(self, interaction: nextcord.Interaction, error):
+        """Tell the user when they lack the Administrator permission."""
+        if isinstance(error, application_checks.ApplicationMissingPermissions):
+            await interaction.response.send_message(
+                "❌ **You need the Administrator permission to use this command!**",
+                ephemeral=True,
+            )
+        else:
+            raise error
 
     def cog_unload(self):
         self.send_daily_fact.cancel()
