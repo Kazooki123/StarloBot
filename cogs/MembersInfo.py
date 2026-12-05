@@ -35,7 +35,7 @@ class MemberInfo(commands.Cog):
     @nextcord.slash_command(name="memberinfo", description="Displays information of a Discord member")
     async def memberinfo(self, interaction: nextcord.Interaction, member: nextcord.Member = None):
         if member is None:
-            member = interaction.author
+            member = interaction.user
 
         if not should_store_member_info(interaction):
             await interaction.response.send_message("Sorry, member information storage is not available.")

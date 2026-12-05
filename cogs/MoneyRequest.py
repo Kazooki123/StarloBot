@@ -3,8 +3,8 @@ from nextcord.ext import commands
 from nextcord.ui import Button, View
 
 
-async def get_user_balance(self, user_id):
-    async with self.bot.pg_pool.acquire() as connection:
+async def get_user_balance(bot, user_id):
+    async with bot.db_handler.pg_pool.acquire() as connection:
         result = await connection.fetchrow(
             """
             SELECT wallet FROM user_data WHERE user_id = $1;
@@ -12,11 +12,11 @@ async def get_user_balance(self, user_id):
         )
     return result['wallet'] if result else 0
 
-async def update_user_balance(self, user_id, amount):
-    async with self.bot.pg_pool.acquire() as connection:
+async def update_user_balance(bot, user_id, amount):
+    async with bot.db_handler.pg_pool.acquire() as connection:
         await connection.execute(
             """
-            UPDATE user_data 
+            UPDATE user_data
             SET wallet = wallet + $1
             WHERE user_id = $2
             """, amount, user_id
@@ -37,8 +37,8 @@ class MoneyRequestView(View):
             return
 
         # Update database
-        await update_user_balance(self.recipient_id, -self.amount)
-        await update_user_balance(self.sender_id, self.amount)
+        await update_user_balance(self.bot, self.recipient_id, -self.amount)
+        await update_user_balance(self.bot, self.sender_id, self.amount)
 
         await interaction.response.send_message(f"Request accepted. {self.amount}🪙 has been transferred to {interaction.guild.get_member(self.sender_id).mention}.")
         await interaction.message.delete()
@@ -57,20 +57,25 @@ class Requests(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @nextcord.slash_command(name="request")
-    async def request(self, interaction, recipient: nextcord.User, amount: int):
-        sender_id = interaction.author.id
+    @nextcord.slash_command(name="request", description="Send a money request to another user")
+    async def request(
+        self,
+        interaction,
+        recipient: nextcord.User = nextcord.SlashOption(description="Who receives the request"),
+        amount: int = nextcord.SlashOption(description="How much to request", min_value=1),
+    ):
+        sender_id = interaction.user.id
         recipient_id = recipient.id
 
         # Check if the sender has enough balance
-        sender_balance = await get_user_balance(sender_id)
+        sender_balance = await get_user_balance(self.bot, sender_id)
         if sender_balance < amount:
             await interaction.response.send_message("You do not have enough balance to make this request.")
             return
 
         embed = nextcord.Embed(
             title="Money Request",
-            description=f"{interaction.author.mention} wants to send a request of {amount}🪙 to {recipient.mention}",
+            description=f"{interaction.user.mention} wants to send a request of {amount}🪙 to {recipient.mention}",
             color=nextcord.Color.green()
         )
 

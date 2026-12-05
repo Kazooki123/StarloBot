@@ -16,7 +16,7 @@ class SteamGames(commands.Cog):
         response = requests.get(search_url).json()
 
         if not response.get("total", 0) > 0:
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **No game found!**")
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **No game found!**")
             return
 
         game = response["items"][0]
@@ -26,7 +26,7 @@ class SteamGames(commands.Cog):
         details_response = requests.get(details_url).json()
 
         if not details_response[str(app_id)]["success"]:
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **Failed to fetch game details!**")
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **Failed to fetch game details!**")
             return
 
         game_data = details_response[str(app_id)]["data"]
