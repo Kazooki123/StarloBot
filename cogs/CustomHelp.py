@@ -37,6 +37,11 @@ class Help(commands.Cog):
             {"name": "!call", "value": "**Call a user a cross discord servers.**"},
             {"name": "!bored", "value": "**Get a random activity when bored.**"},
             {"name": "!setempire", "value": "**Create your own empire and expand it!**"},
+            {"name": "!activate", "value": "**Activate the Mitsuki Koga chatbot (GLM) in this channel!**"},
+            {"name": "!deactivate", "value": "**Deactivate the Mitsuki Koga chatbot.**"},
+            {"name": "!mitsuki", "value": "**Chat with Mitsuki Koga, the GLM-powered chatbot!**"},
+            {"name": "!mitsukiinfo", "value": "**About the chatbot persona, the anime & the model.**"},
+            {"name": "!resetchat", "value": "**Reset Mitsuki's memory of this channel.**"},
         ]
 
         total_pages = (len(all_commands) + self.commands_per_page - 1) // self.commands_per_page

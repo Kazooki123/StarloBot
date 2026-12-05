@@ -37,15 +37,8 @@ class AI(commands.Cog):
         except Exception as e:
             await interaction.response.send_message(f"Error occurred while generating the image: {e}")
 
-    @nextcord.slash_command(name="activate", description="Activate the Chatbot which uses Claude!")
-    async def activate_claude(self, interaction):
-        """Activate the bot to chat in a specific channel"""
-
-    @nextcord.slash_command(name="deactivate", description="Deactivate the Chatbot")
-    async def deactivate_claude(self, interaction):
-        """
-        Deactivates Claude for chatting in a discord channel
-        """
+    # NOTE: The chatbot feature (/activate + /deactivate) moved to cogs/GLMChat.py —
+    # it now roleplays as Mitsuki Koga and is powered by GLM on Z.ai.
 
 
 def setup(bot):
