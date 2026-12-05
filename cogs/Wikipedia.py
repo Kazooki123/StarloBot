@@ -28,7 +28,7 @@ class Wiki(commands.Cog):
                 embed.set_image(url=image_url)
                 await interaction.response.send_message(embed=embed)
             else:
-                await interaction.response.send_message(f"❌ {interaction.author.mention} **No Wikipedia page found for the given query!**")
+                await interaction.response.send_message(f"❌ {interaction.user.mention} **No Wikipedia page found for the given query!**")
         except json.JSONDecodeError:
             await interaction.response.send_message("⚠️ Error: **Invalid JSON response from the Wikipedia API.**")
         except Exception as e:
