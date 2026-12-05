@@ -17,8 +17,8 @@ Huggingface models **used**: Stable Diffusion xl-1 & Mistral-7B-Instruct-2.0
 The whole bot now runs on **slash commands only** — the old `!` exclamation-mark commands are gone. Type `/` in any channel the bot is in and pick a command from the popup.
 
 - Commands are registered with `bot.sync_all_application_commands()` when the bot starts (`main.py`, `on_ready`), so nothing else needs to be configured.
-- Slash commands **cannot** have `aliases` (that's a `!`-command feature) — every command has one clean `/name`.
-- Options have proper descriptions, choices and permission gating done through `nextcord.ext.application_checks`, so admin commands only run for admins.
+- Slash commands **cannot** be added with `aliases` (that's a `!`-command feature) — every command has one clean `/name`.
+- Options have proper descriptions, autocomplete-style choices and permission gating done through `nextcord.ext.application_checks`, so Discord only shows admin commands to admins.
 
 **If `/commands` don't show up, check:**
 
