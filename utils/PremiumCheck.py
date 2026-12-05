@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from nextcord.ext import commands
+from nextcord.ext import application_checks
 from utils.DbHandler import db_handler
 
 
@@ -63,20 +63,26 @@ class PremiumManager:
 
 def premium_check():
     """
-    Decorator to check if a user has premium status
+    Decorator to check if a user has premium status.
+
+    This is an *application* (slash command) check, so it actually runs for
+    slash commands — the old `commands.check` version was silently ignored
+    by nextcord for slash commands.
     """
 
     async def predicate(interaction):
         if not hasattr(interaction.bot, 'premium_manager'):
             interaction.bot.premium_manager = PremiumManager(interaction.bot)
 
-        is_premium = await interaction.bot.premium_manager.is_premium(interaction.author.id)
+        is_premium = await interaction.bot.premium_manager.is_premium(interaction.user.id)
 
         if is_premium:
             return True
         else:
             await interaction.response.send_message(
-                f'⚠️ {interaction.author.mention} **This command requires premium status!** Use !premium to learn more about premium features.')
+                f'⚠️ {interaction.user.mention} **This command requires premium status!** Use `/premium` to learn more about premium features.',
+                ephemeral=True,
+            )
             return False
 
-    return commands.check(predicate)
+    return application_checks.check(predicate)

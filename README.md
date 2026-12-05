@@ -5,11 +5,26 @@ Starlobot is a fun, utility, multi-purpose **Discord** bot that is enjoyable for
 Database used: PostgresSQL
 
 Language: Python 3.12/3.13
+
 Server: Rust-based
 
 Chatbot: GLM (Z.ai) — roleplays as **Mitsuki Koga** 🎸
 
 Huggingface models **used**: Stable Diffusion xl-1 & Mistral-7B-Instruct-2.0
+
+## All commands are Slash Commands ⚡
+
+The whole bot now runs on **slash commands only** — the old `!` exclamation-mark commands are gone. Type `/` in any channel the bot is in and pick a command from the popup.
+
+- Commands are registered with `bot.sync_all_application_commands()` when the bot starts (`main.py`, `on_ready`), so nothing else needs to be configured.
+- Slash commands **cannot** have `aliases` (that's a `!`-command feature) — every command has one clean `/name`.
+- Options have proper descriptions, choices and permission gating done through `nextcord.ext.application_checks`, so admin commands only run for admins.
+
+**If `/commands` don't show up, check:**
+
+1. **Invite scope** — the bot must be invited with both `bot` **and** `applications.commands` scopes (see invite link below). A bot invited with only `scope=bot` can never show slash commands, no matter how correct the code is.
+2. **Propagation delay** — global commands can take up to ~1 hour to appear everywhere. Restart your Discord client (Ctrl+R) if you just restarted the bot.
+3. **Right guild** — commands only appear in servers the bot is actually in.
 
 ## GLM Chatbot — Mitsuki Koga 🎸
 
@@ -38,42 +53,58 @@ She keeps ~12 exchanges of context per channel (auto-reset after 30 minutes of s
 
 ## Commands
 
-- !askwiki - Pulls a wiki page, summarizes it and sends it as an embed.
-- !ai_img - Generates an A.I image (PREMIUM ONLY).
-- !blackjack - Plays a game of blackjack.
-- !bibleverse - Sends a bible verse.
-- !playcards - Plays a game of cards!
-- !jokes - Gets the most funny, random and goofy jokes.
-- !bored - Get a random activity to fight boredom.
-- !setempire 'name' 'continent' - Set and create your empire! Expand and loot your opponents!
-- !statempire - Shows the stats of your empire.
-- !event - Trigger a **random** event in your empire.
-- !attack @user - Attack someone's empire!
-- !quote - Cool Quotes.
-- !activate - Activates the **Mitsuki Koga chatbot** powered by GLM in a channel (Manage Server required).
-- !deactivate - Deactivates the chatbot.
-- !mitsuki - Chat with Mitsuki Koga (GLM chatbot persona).
-- !mitsukiinfo - About the chatbot persona, the anime and the model.
-- !resetchat - Resets Mitsuki's memory of a channel.
-- !apply - Game economy where you apply for a job.
-- !work - Work to get paid.
-- !wallet - Checks wallet and how much coins you have.
-- !play - Plays music (Broken, don't try).
-- !stop - Stops the music.
-- !call - Call a user a cross discord servers, you can be anonymous also.
-- !answer - Answer a call from a stranger.
-- !hangup - Hangup a call from a stranger.
-- !reportcall - Report a user for abusing the calling system. Even in anonymous we'll still kick its ass.
-- !serverstats - Shows statistics of your server.
-- !memberinfo - Shows info about the member/user.
-- !disconnects - Disconnects from the voice channel.
-- !customhelp - A list of commands.
-- !searchimage - Search any images from Google.
-- !link_to_video - Converts YouTube link to actual video and sends it.
-- !link_to_image - Converts image link into an actual image and sends it (Might not be useful).
-- !faceswap - Attack 2 images with this command and it'll do a faceswap.
-- !browse - Browse to the internet using a TUI like terminal.
-- !simulate - Simulate a 3D objects (Cube, Square, etc).
-- !sticknote - Stick a message in a channel, can be deactivated of couse.
+Run `/customhelp` in Discord for the full paginated list. Highlights:
 
-`Invite Link🔗:` <https://discord.com/oauth2/authorize?client_id=1102401509678927972&permissions=8&integration_type=0&scope=bot>
+**AI & chat**
+- `/ai_img prompt` — Generates an A.I image (PREMIUM ONLY).
+- `/faceswap first_image second_image` — attach two images and swap faces.
+- `/activate` / `/deactivate` / `/mitsuki` / `/mitsukiinfo` / `/resetchat` — the Mitsuki Koga chatbot (GLM).
+
+**Moderation (admin)**
+- `/ban member reason` — Ban a member.
+- `/kick member reason` — Kick a member.
+- `/warn member reason` — Warn a member.
+- `/mute member minutes` — Mute for a while.
+- `/purge amount` — Bulk delete messages.
+- `/channellock` / `/channelunlock` — Lock or unlock a channel.
+- `/raidalert` — Lock every channel during a raid.
+- `/restore` — Restore messages purged by accident.
+- `/modsetchannel` — Set a private moderation log channel.
+- `/setreactionrole role emoji` — Reaction roles.
+- `/setfactchannel` — Daily fun facts channel.
+- `/addemoji name url` — Add a custom emoji.
+
+**Premium (admin subcommands)**
+- `/premium` — Premium info & your status.
+- `/premium addpremium user days` — Grant premium.
+- `/premium removepremium user` — Revoke premium.
+- `/premium listpremium` — List premium users.
+
+**Music**
+- `/play query` — Plays music (Broken, don't try).
+- `/stop`, `/skip`, `/pause`, `/resume`, `/volume`, `/queue` — Player controls.
+
+**Games & economy**
+- `/playcards`, `/blackjack`, `/hangman`, `/8ball question`, `/emojiquiz`, `/flagquiz action` — Games.
+- `/setempire name continent` + `/empirehelp` — Empires.
+- `/apply`, `/work`, `/wallet`, `/request recipient amount` — Economy.
+- `/choose_pokemon pokemon_name` / `/battle member` / `/release_pokemon` — Pokemon battles.
+
+**Utility & fun**
+- `/sticknote set message` (also `edit`, `remove`, `list`) — Sticky notes that stay at the bottom of the channel.
+- `/userphone member anonymous` — Call a user across Discord servers, you can be anonymous also.
+- `/answer`, `/decline`, `/hangup`, `/reportcall member reason` — Call management.
+- `/swears member`, `/resetswears member`, `/topswearers` — Swear jar.
+- `/level member` — XP levels.
+- `/wikipedia query`, `/dictionary word`, `/translate text`, `/weather location`, `/timezone`, `/forecast` — Info.
+- `/steam game`, `/epicgames`, `/movie`, `/anime` — Media search.
+- `/searchimage query`, `/link_to_video url`, `/link_to_image url`, `/convert` — Media tools.
+- `/meme input_text`, `/meme_list`, `/memes`, `/kanye`, `/quote`, `/jokes`, `/bored`, `/wouldyourather` — Fun.
+- `/aesthetic`, `/ship user1 user2`, `/fakeban member` — Aesthetics.
+- `/memberinfo member`, `/serverstat`, `/ping`, `/shardinfo` — Info.
+- `/code language`, `/genqr text`, `/marsrover` — Tools.
+- `/bibleverse`, `/appeal reason` — Misc.
+- `/birthday`, `/afk status`, `/timezone` — Personal.
+- `/customhelp` — A list of commands.
+
+`Invite Link🔗:` <https://discord.com/oauth2/authorize?client_id=1102401509678927972&permissions=8&integration_type=0&scope=bot%20applications.commands>
