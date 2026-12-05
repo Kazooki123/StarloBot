@@ -16,8 +16,8 @@ class NASA(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @nextcord.slash_commands(name="apod", description="Get NASA's astronomy Picture of the Day")
-    async def astronomy_picture(interaction: nextcord.Interaction):
+    @nextcord.slash_command(name="apod", description="Get NASA's astronomy Picture of the Day")
+    async def astronomy_picture(self, interaction: nextcord.Interaction):
         async with aiohttp.ClientSession() as session:
             try:
                 url = f"https://api.nasa.gov/planetary/apod?api_key={NASA_API_KEY}"
@@ -46,7 +46,12 @@ class NASA(commands.Cog):
                     await interaction.response.send_message(f"❌ An error occurred: {str(e)}")
 
     @nextcord.slash_command(name="marsrover", description="Get Mars Rover photos.")
-    async def mars_rover(interaction: nextcord.Interaction, rover: str = "curiosity", sol: int = 1000):
+    async def mars_rover(
+        self,
+        interaction: nextcord.Interaction,
+        rover: str = nextcord.SlashOption(description="Which rover?", choices=["curiosity", "opportunity", "spirit"], default="curiosity"),
+        sol: int = nextcord.SlashOption(description="Martian day (sol) to pull photos from", default=1000, min_value=0),
+    ):
         async with aiohttp.ClientSession() as session:
             try:
                 url = f"https://api.nasa.gov/mars-photos/api/v1/rovers/{rover.lower()}/photos?sol={sol}&api_key={NASA_API_KEY}"
@@ -59,6 +64,7 @@ class NASA(commands.Cog):
                             await interaction.response.send_message(f"❌ No photos found for {rover.capitalize()} on Sol {sol}")
                             return
 
+                        total_photos = len(photo)
                         photo = photo[0]
                         embed = Embed(
                             title=f"❤️ Mars Rover: {rover.capitalize()}",
@@ -66,10 +72,10 @@ class NASA(commands.Cog):
                             color=0xff4500
                         )
                         embed.set_image(url=photo["img_src"])
-                        embed.set_footer(text=f"Rover: {rover.capitalize()} | **Total photos this sol**: {len(photo)}")
+                        embed.set_footer(text=f"Rover: {rover.capitalize()} | **Total photos this sol**: {total_photos}")
                         await interaction.response.send_message(embed=embed)
                     else:
-                        await interaction.response.send_message(f"❌ **An error occurred:** {str(e)}")
+                        await interaction.response.send_message(f"❌ **NASA API error:** HTTP {response.status}")
             except Exception as e:
                 await interaction.response.send_message(f"❌ **An error occurred:** {str(e)}")
 

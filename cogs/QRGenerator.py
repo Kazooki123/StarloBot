@@ -10,7 +10,11 @@ class QRGenerator(commands.Cog):
         self.bot = bot
 
     @nextcord.slash_command(name="genqr", description="Generate a QR code!")
-    async def generate_qr_code(interaction: nextcord.Interaction, *, text: str):
+    async def generate_qr_code(
+        self,
+        interaction: nextcord.Interaction,
+        text: str = nextcord.SlashOption(description="The text or URL to encode"),
+    ):
         async with aiohttp.ClientSession() as session:
             try:
                 url = f"https://api.qrserver.com/v1/create-qr-code/?size=300x300&data={text}"
