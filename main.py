@@ -215,24 +215,10 @@ async def on_application_command_error(interaction, error):
         logging.error(f"Error message failed: {str(e)}")
 
 
-# Error handling for regular commands
-@bot.event
-async def on_command_error(interaction, error):
-    if isinstance(error, commands.errors.CommandInvokeError):
-        original = error.original if hasattr(error, 'original') else error
-        print(f"\nCommand Error in {interaction.command}:")
-        print(f"Author: {interaction.author}")
-        print(f"Channel: {interaction.channel}")
-        print(f"Guild: {interaction.guild}")
-        print(f"Error: {str(original)}")
-
-        await interaction.response.send_message("**There was an error executing the command.** Please try again later.")
-
-    print(f"Error details: {type(error).__name__}: {str(error)}")
-    if hasattr(error, '__cause__') and error.__cause__:
-        print(f"Caused by: {type(error.__cause__).__name__}: {str(error.__cause__)}")
-
-        
+# NOTE: All bot commands are now slash commands (/). There are no ! prefix
+# commands anymore, so no on_command_error handler is needed — slash command
+# errors are handled by on_application_command_error above.
+#
 # Start the bot
 def run_bot():
     print("\nStarting bot...")
