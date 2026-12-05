@@ -39,11 +39,11 @@ class RapBattle(commands.Cog):
 
     @nextcord.slash_command(
         name="rapbattle",
-        description="Start a rap battle between two characters! Usage: !rapbattle character1 vs character2"
+        description="Start a rap battle between two characters! Usage: /rapbattle character1 vs character2"
     )
     async def rapbattle(self, interaction: nextcord.Interaction, character1: str, vs: str, character2: str):
         if vs.lower() != "vs":
-            await interaction.response.send_message("Usage: !rapbattle {character1} vs {character2}")
+            await interaction.response.send_message("Usage: /rapbattle character1 vs character2")
             return
 
         try:
