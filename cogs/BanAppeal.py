@@ -29,7 +29,7 @@ class BanAppeal(commands.Cog):
             return
         
         try:
-            ban_entry = await guild.fetch_ban(interaction.author)
+            ban_entry = await guild.fetch_ban(interaction.user)
         except nextcord.NotFound:
             await interaction.response.send_message("⚠️ You are **not banned from this server!**")
             return
@@ -43,11 +43,11 @@ class BanAppeal(commands.Cog):
         if mod_channel:
             embed = nextcord.Embed(
                 title="Ban Appeal Submitted",
-                description=f"**User:** {interaction.author} ({interaction.author.id})\n**Reason:** {reason}",
+                description=f"**User:** {interaction.user} ({interaction.user.id})\n**Reason:** {reason}",
                 color=nextcord.Color.red()
             )
             
-            view = AppealView(interaction.author.id, guild.id)
+            view = AppealView(interaction.user.id, guild.id)
             await mod_channel.send(embed=embed, view=view)
             await interaction.response.send_message("✅ Your `appeal` has been **submitted to the moderators!**")
         else:
