@@ -97,10 +97,10 @@ class DeckCards(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @nextcord.slash_command(name="balance", aliases=["bal"])
+    @nextcord.slash_command(name="balance")
     async def balance(self, interaction):
         """Check your current balance"""
-        balance = await economy_system.get_balance(interaction.author.id)
+        balance = await economy_system.get_balance(interaction.user.id)
         embed = nextcord.Embed(title="💰 Balance", color=nextcord.Color.green())
         embed.add_field(name="Current Balance", value=f"🪙 **{balance:,} coins**")
         await interaction.response.send_message(embed=embed)
@@ -239,7 +239,7 @@ class DeckCards(commands.Cog):
 
         instructions = nextcord.Embed(title="Your Turn!", color=nextcord.Color.green())
         instructions.add_field(name="💰 Hit or Stand?",
-                               value="🤩 **Use !hit to draw another card or !stand to keep your hand.**", inline=False)
+                               value="🤩 **Use /hit to draw another card or /stand to keep your hand.**", inline=False)
         await interaction.response.send_message(embed=instructions)
 
     @nextcord.slash_command(name="hit")
@@ -249,12 +249,12 @@ class DeckCards(commands.Cog):
         game_id = interaction.channel.id
         if game_id not in games:
             embed.add_field(name="🚨 Warning!",
-                            value="❌ **No active Blackjack game in this channel. Start one with !blackjack.**",
+                            value="❌ **No active Blackjack game in this channel. Start one with /blackjack.**",
                             inline=False)
             await interaction.response.send_message(embed=embed)
             return
 
-        player = interaction.author
+        player = interaction.user
         if player not in games[game_id]["players"]:
             embed.add_field(name="🚨 Warning!", value="**You are not a part of this Blackjack game!**", inline=False)
             await interaction.response.send_message(embed=embed)
@@ -293,12 +293,12 @@ class DeckCards(commands.Cog):
         game_id = interaction.channel.id
         if game_id not in games:
             embed.add_field(name="🚨 Warning!",
-                            value="❌ **No active Blackjack game in this channel. Start one with !blackjack.**",
+                            value="❌ **No active Blackjack game in this channel. Start one with /blackjack.**",
                             inline=False)
             await interaction.response.send_message(embed=embed)
             return
 
-        player = interaction.author
+        player = interaction.user
         if player not in games[game_id]["players"]:
             embed.add_field(name="🚨 Warning!", value="**❌You are not a part of this Blackjack game!**", inline=False)
             await interaction.response.send_message(embed=embed)
