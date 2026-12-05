@@ -1,6 +1,4 @@
 import asyncpg
-from pymongo.mongo_client import MongoClient
-from pymongo.server_api import ServerApi
 from dotenv import load_dotenv
 import os
 from typing import Optional
@@ -9,32 +7,27 @@ load_dotenv(dotenv_path=os.path.join(os.path.dirname(os.path.dirname(__file__)),
 
 
 class DatabaseHandler:
+    """PostgreSQL-only database handler (MongoDB support was removed).
+
+    Every feature now talks to Postgres through the asyncpg pool in
+    ``self.pg_pool`` — cogs access it via ``bot.db_handler.pg_pool``.
+    """
+
     def __init__(self):
         self.pg_pool: Optional[asyncpg.Pool] = None
-        self.mongo_client: Optional[MongoClient] = None
 
         # Load environment variables with validation
         self.postgres_url = os.getenv('POSTGRES_URL')
-        self.mongo_url = os.getenv('MONGO_DB_URL')
 
-        # Check each variable individually and report missing ones
-        missing_vars = []
         if not self.postgres_url:
-            missing_vars.append('POSTGRES_URL')
-        if not self.mongo_url:
-            missing_vars.append('MONGO_DB_URL')
-
-        if missing_vars:
-            raise ValueError(f"Missing required environment variables: {', '.join(missing_vars)}")
+            raise ValueError("Missing required environment variable: POSTGRES_URL")
 
         print("Environment variables loaded successfully:")
-        print(f"POSTGRES_URL: {'Found' if self.postgres_url else 'Missing'}")
-        print(f"MONGO_DB_URL: {'Found' if self.mongo_url else 'Missing'}")
+        print(f"POSTGRES_URL: Found")
 
     async def initialize(self):
-        """Initialize all database connections"""
+        """Initialize the PostgreSQL connection pool"""
         await self.init_postgres()
-        await self.init_mongo()
 
     async def init_postgres(self):
         """Initialize PostgreSQL connection pool"""
@@ -49,16 +42,6 @@ class DatabaseHandler:
             print("PostgreSQL connection established successfully!")
         except Exception as e:
             print(f"PostgreSQL connection error: {e}")
-            raise
-
-    async def init_mongo(self):
-        """Initialize MongoDB connection"""
-        try:
-            self.mongo_client = MongoClient(self.mongo_url, server_api=ServerApi('1'))
-            self.mongo_client.admin.command('ping')
-            print("MongoDB connection established successfully!")
-        except Exception as e:
-            print(f"MongoDB connection error: {e}")
             raise
 
     async def check_tables(self):
@@ -128,10 +111,19 @@ class DatabaseHandler:
                 )
             """)
 
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS member_info (
+                    user_id BIGINT PRIMARY KEY,
+                    username TEXT,
+                    discriminator TEXT,
+                    joined_server TIMESTAMP WITH TIME ZONE,
+                    joined_discord TIMESTAMP WITH TIME ZONE,
+                    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                )
+            """)
+
     async def close(self):
         if self.pg_pool:
             await self.pg_pool.close()
-        if self.mongo_client:
-            self.mongo_client.close()
 
 db_handler = DatabaseHandler()

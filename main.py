@@ -30,7 +30,6 @@ load_dotenv(".env")
 
 TOKEN = os.getenv('DISCORD_TOKEN')
 POSTGRES_URL = os.getenv('POSTGRES_URL')
-MONGO_DB_URL = os.getenv('MONGO_DB_URL')
 SHARD_ID = int(os.environ.get('SHARD_ID', 0))
 SHARD_COUNT = int(os.environ.get('SHARD_COUNT', 1))
 
@@ -48,10 +47,9 @@ logger.setLevel(logging.INFO)
 
 print("\nEnvironment Variables Status:")
 print(f"DISCORD_TOKEN: {'Found!' if TOKEN else 'Missing!'}")
-print(f"POSTGRES_URL: {'Found!' if POSTGRES_URL else 'Missing!'}")
-print(f"MONGO_DB_URL: {'Found!' if MONGO_DB_URL else 'Missing!'}\n")
+print(f"POSTGRES_URL: {'Found!' if POSTGRES_URL else 'Missing!'}\n")
 
-if not all([TOKEN, POSTGRES_URL, MONGO_DB_URL]):
+if not all([TOKEN, POSTGRES_URL]):
     raise ValueError("Missing required environment variables!")
 
 # Initialize database handler
@@ -71,14 +69,16 @@ async def on_ready():
     print(f"\nLogged in as {bot.user.name} ({bot.user.id})")
     logging.info(f'Serving {len(bot.guilds)} guilds')
     
-    # Initialize database if not already done
+    # Initialize database if not already done. Even when Postgres is
+    # unreachable we still load cogs and sync commands, so slash commands
+    # (e.g. /activate) keep showing up — cogs report DB errors per-command.
     if bot.db_handler.pg_pool is None:
         try:
             await bot.db_handler.initialize()
             logging.info("Database initialized successfully")
         except Exception as e:
-            logging.error(f"Failed to initialize database: {str(e)}")
-            return
+            logging.error(f"Failed to initialize database: {str(e)} — continuing without Postgres; "
+                          f"database-backed commands will fail until it is reachable")
     
     print("\nLoading cogs:")
     cogs_dir = Path('./cogs')
