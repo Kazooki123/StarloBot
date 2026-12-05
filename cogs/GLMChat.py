@@ -23,6 +23,7 @@ Commands:
   /resetchat    — wipe her memory of this channel
 """
 
+import asyncio
 import os
 import time
 from collections import defaultdict, deque
@@ -124,9 +125,15 @@ class GLMChat(commands.Cog):
         except Exception as e:
             print(f"⚠️ GLM chat: could not restore channels ({e}) — in-memory mode")
 
-    async def cog_unload(self):
+    def cog_unload(self):
+        # nextcord 3.x calls cog_unload synchronously — schedule the
+        # aiohttp session close on the running event loop instead.
         if self._session and not self._session.closed:
-            await self._session.close()
+            try:
+                loop = asyncio.get_running_loop()
+                loop.create_task(self._session.close())
+            except RuntimeError:
+                pass  # no running loop; session dies with the process
 
     # ------------------------------------------------------------------- GLM #
 
