@@ -1,17 +1,17 @@
 import nextcord
-from nextcord.ext import commands
+from nextcord.ext import commands, application_checks
 
 
 class Premium(commands.Cog):
-    """Premium features management"""
+    """Premium features management — slash command group /premium"""
 
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.group(name='premium', invoke_without_command=True)
+    @nextcord.slash_command(name="premium", description="Premium features: info, add, remove, list")
     async def premium(self, interaction: nextcord.Interaction):
         """Show premium information and status"""
-        is_premium = await self.bot.premium_manager.is_premium(interaction.author.id)
+        is_premium = await self.bot.premium_manager.is_premium(interaction.user.id)
 
         embed = nextcord.Embed(
             title="Premium Features",
@@ -22,7 +22,7 @@ class Premium(commands.Cog):
             async with self.bot.db_handler.pg_pool.acquire() as conn:
                 data = await conn.fetchrow(
                     "SELECT premium_expiry FROM user_data WHERE user_id = $1",
-                    interaction.author.id
+                    interaction.user.id
                 )
                 expiry_date = data['premium_expiry'] if data else None
 
@@ -36,17 +36,22 @@ class Premium(commands.Cog):
             embed.description = (
                 "Unlock exclusive features with Premium!\n\n"
                 "**Premium Features:**\n"
-                "• AI Art Generation (!ai_art)\n"
+                "• AI Art Generation (`/ai_img`)\n"
                 "• More features coming soon!\n\n"
                 "• Contact StarloExoliz for premium access.\n"
-                f"• Want to pay? Visit our website!\n"
+                "• Want to pay? Visit our website!\n"
             )
 
         await interaction.response.send_message(embed=embed)
 
-    @premium.command(name="addpremium", description="Adds user into the premium list.")
-    @commands.has_permissions(administrator=True)
-    async def add_premium(self, interaction: nextcord.Interaction, user: nextcord.User, days: int = 30):
+    @premium.subcommand(name="addpremium", description="Adds a user into the premium list. (Admin)")
+    @application_checks.has_permissions(administrator=True)
+    async def add_premium(
+        self,
+        interaction: nextcord.Interaction,
+        user: nextcord.User = nextcord.SlashOption(description="User who gets premium"),
+        days: int = nextcord.SlashOption(description="Premium duration in days", default=30, min_value=1, max_value=3650),
+    ):
         """Add a user to premium status"""
         try:
             success = await self.bot.premium_manager.add_premium(user.id, days)
@@ -84,18 +89,22 @@ class Premium(commands.Cog):
             await interaction.response.send_message(embed=embed)
 
         except Exception as e:
-            await interaction.response.send_message(f"An error occurred: {str(e)}")
+            await interaction.response.send_message(f"An error occurred: {str(e)}", ephemeral=True)
 
-    @premium.command(name="removepremium", description="Removes user from premium list.")
-    @commands.has_permissions(administrator=True)
-    async def remove_premium(self, interaction, user: nextcord.User):
+    @premium.subcommand(name="removepremium", description="Removes a user from the premium list. (Admin)")
+    @application_checks.has_permissions(administrator=True)
+    async def remove_premium(
+        self,
+        interaction: nextcord.Interaction,
+        user: nextcord.User = nextcord.SlashOption(description="User to remove premium from"),
+    ):
         """Remove premium status from a user"""
         try:
             async with self.bot.db_handler.pg_pool.acquire() as conn:
                 await conn.execute(
                     """
-                    UPDATE user_data 
-                    SET premium_user = FALSE, premium_expiry = NULL 
+                    UPDATE user_data
+                    SET premium_user = FALSE, premium_expiry = NULL
                     WHERE user_id = $1
                     """,
                     user.id
@@ -124,17 +133,17 @@ class Premium(commands.Cog):
             await interaction.response.send_message(embed=embed)
 
         except Exception as e:
-            await interaction.response.send_message(f"An error occurred: {str(e)}")
+            await interaction.response.send_message(f"An error occurred: {str(e)}", ephemeral=True)
 
-    @premium.command(name="listpremium", description="Lists users from the premium list.")
-    @commands.has_permissions(administrator=True)
-    async def list_premium(self, interaction):
+    @premium.subcommand(name="listpremium", description="Lists all premium users. (Admin)")
+    @application_checks.has_permissions(administrator=True)
+    async def list_premium(self, interaction: nextcord.Interaction):
         """List all premium users"""
         async with self.bot.db_handler.pg_pool.acquire() as conn:
             records = await conn.fetch(
                 """
-                SELECT user_id, premium_expiry 
-                FROM user_data 
+                SELECT user_id, premium_expiry
+                FROM user_data
                 WHERE premium_user = TRUE
                 """
             )
@@ -159,6 +168,19 @@ class Premium(commands.Cog):
                 )
 
         await interaction.response.send_message(embed=embed)
+
+    @add_premium.error
+    @remove_premium.error
+    @list_premium.error
+    async def premium_admin_error(self, interaction: nextcord.Interaction, error):
+        """Tell the user when they lack the admin permission"""
+        if isinstance(error, application_checks.ApplicationMissingPermissions):
+            await interaction.response.send_message(
+                "❌ **You need the Administrator permission to use this command!**",
+                ephemeral=True,
+            )
+        else:
+            raise error
 
 
 def setup(bot):
