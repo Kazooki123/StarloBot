@@ -24,17 +24,24 @@ class MemeGenerator(commands.Cog):
         self.bot = bot
         self.templates = get_meme_templates()
 
-    @nextcord.slash_command(name="meme", description="Generate a meme!")
-    async def generate_meme(self, interaction, *, input_text: str):
+    @nextcord.slash_command(name="meme", description="Generate a meme! Format: template | top text | bottom text")
+    async def generate_meme(
+        self,
+        interaction,
+        input_text: str = nextcord.SlashOption(
+            description="Format: template | top text | bottom text",
+            max_length=500,
+        ),
+    ):
         """
         Generate a meme using ImgFlip API
-        Usage: !meme <template_name> | <top_text> | <bottom_text>
+        Usage: /meme input_text:<template_name> | <top_text> | <bottom_text>
         """
         parts = input_text.split(" | ", 1)
 
         if len(parts) < 2:
             return await interaction.response.send_message(
-                f"❌ {interaction.author.mention} **Invalid format!** Use `!meme <template_name> | <top_text> | <bottom_text>`")
+                f"❌ {interaction.user.mention} **Invalid format!** Use: `template | top text | bottom text`")
 
         template_name = parts[0].lower()
         text = parts[1]
@@ -47,7 +54,7 @@ class MemeGenerator(commands.Cog):
 
         if not matching_template:
             return await interaction.response.send_message(
-                f"❌ {interaction.author.mention} **Invalid Template!** Use `!meme_list` to see available templates.")
+                f"❌ {interaction.user.mention} **Invalid Template!** Use `/meme_list` to see available templates.")
 
         if "|" in text:
             top_text, bottom_text = text.split("|", 1)
@@ -73,7 +80,7 @@ class MemeGenerator(commands.Cog):
             embed.set_image(url=meme_url)
             await interaction.response.send_message(embed=embed)
         else:
-            await interaction.response.send_message(f"⚠️ {interaction.author.mention} **Failed to generate meme!** Try again.")
+            await interaction.response.send_message(f"⚠️ {interaction.user.mention} **Failed to generate meme!** Try again.")
 
     @nextcord.slash_command(name="meme_list", description="List meme templates available!")
     async def list_memes(self, interaction):

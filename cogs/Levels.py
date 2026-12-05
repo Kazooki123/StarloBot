@@ -1,5 +1,5 @@
 import nextcord
-from nextcord.ext import commands
+from nextcord.ext import commands, application_checks
 import random
 from typing import Optional
 from utils.DbHandler import db_handler
@@ -16,7 +16,7 @@ class Level(commands.Cog):
         Returns True if user leveled up, False otherwise.
         """
         try:
-            async with self.bot.pg_pool.acquire() as conn:
+            async with self.bot.db_handler.pg_pool.acquire() as conn:
                 # Check if user exists in database
                 data = await conn.fetchrow(
                     """
@@ -71,13 +71,17 @@ class Level(commands.Cog):
             return False
 
     @nextcord.slash_command(name="level", description="Shows your current level in the server")
-    @commands.guild_only()
-    async def level(self, interaction, member: Optional[nextcord.Member] = None):
+    @application_checks.guild_only()
+    async def level(
+        self,
+        interaction: nextcord.Interaction,
+        member: Optional[nextcord.Member] = nextcord.SlashOption(description="Member to check (defaults to you)", required=False),
+    ):
         """Check your or another member's level"""
-        member = member or interaction.author
+        member = member or interaction.user
 
         try:
-            async with self.bot.pg_pool.acquire() as conn:
+            async with self.bot.db_handler.pg_pool.acquire() as conn:
                 data = await conn.fetchrow(
                     """
                     SELECT level, xp FROM user_levels 
@@ -125,7 +129,7 @@ class Level(commands.Cog):
             print(f"Error retrieving level data: {e}")
             await interaction.response.send_message("There was an error retrieving the level data.")
 
-    @nextcord.Cog.listener()
+    @commands.Cog.listener()
     async def on_message(self, message: nextcord.Message):
         """Handle XP gain from messages"""
         if message.author.bot or not message.guild:
@@ -148,7 +152,7 @@ class Level(commands.Cog):
             try:
                 leveled_up = await self.update_experience(message.author.id, message.guild.id)
                 if leveled_up:
-                    async with self.bot.pg_pool.acquire() as conn:
+                    async with self.bot.db_handler.pg_pool.acquire() as conn:
                         data = await conn.fetchrow(
                             """
                             SELECT level FROM user_levels 

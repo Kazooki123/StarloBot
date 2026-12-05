@@ -29,69 +29,69 @@ class PhoneCall(commands.Cog):
 
     @nextcord.slash_command(name="userphone", description="Text with your friend or even a stranger in Discord (Yggdrasil inspired)")
     async def userphone(self, interaction: nextcord.Interaction, member: nextcord.Member, anonymous: bool = False):
-        if interaction.author.id == member.id:
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **You can't call yourself!**")
+        if interaction.user.id == member.id:
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **You can't call yourself!**")
             return
 
-        caller_id = interaction.author.id
+        caller_id = interaction.user.id
         receiver_id = member.id
 
         if caller_id in self.active_calls or receiver_id in self.active_calls:
-            await interaction.response.send_message(f"⚠️ {interaction.author.mention} **Either you or the user is already in a call!**")
+            await interaction.response.send_message(f"⚠️ {interaction.user.mention} **Either you or the user is already in a call!**")
             return
 
         self.active_calls[caller_id] = receiver_id
         self.active_calls[receiver_id] = caller_id
 
-        caller_name = "Anonymous caller" if anonymous else interaction.author.display_name
+        caller_name = "Anonymous caller" if anonymous else interaction.user.display_name
 
         await member.send(
-            f"📞 **Incoming Call**\n{caller_name} is calling you! Type `!answer` to connect or `!decline` to reject.")
+            f"📞 **Incoming Call**\n{caller_name} is calling you! Type `/answer` to connect or `/decline` to reject.")
         await interaction.response.send_message(f"📞 **Dialing...**\nCalling {member.display_name}. Please wait for them to answer.")
 
     @nextcord.slash_command(name="answer", description="Answer the phone silly!")
     async def answer(self, interaction):
         """Answer a call."""
-        receiver_id = interaction.author.id
+        receiver_id = interaction.user.id
         if receiver_id not in self.active_calls:
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **No one is calling you right now.**")
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **No one is calling you right now.**")
             return
 
         caller_id = self.active_calls[receiver_id]
         caller = self.bot.get_user(caller_id)
 
         await interaction.response.send_message(f"✅ **Call Connected!**\nYou are now chatting with {caller.display_name}.")
-        await caller.send(f"✅ **Call Connected!**\n{interaction.author.display_name} has answered your call.")
+        await caller.send(f"✅ **Call Connected!**\n{interaction.user.display_name} has answered your call.")
 
     @nextcord.slash_command(name="decline", description="Reject caller")
     async def decline(self, interaction):
         """Decline an incoming call."""
-        receiver_id = interaction.author.id
+        receiver_id = interaction.user.id
         if receiver_id not in self.active_calls:
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **No one is calling you right now.**")
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **No one is calling you right now.**")
             return
 
         caller_id = self.active_calls[receiver_id]
         caller = self.bot.get_user(caller_id)
 
         await interaction.response.send_message(f"📞 **Call Declined**\nYou declined the call.")
-        await caller.send(f"📞 **Call Declined**\n{interaction.author.display_name} declined your call.")
+        await caller.send(f"📞 **Call Declined**\n{interaction.user.display_name} declined your call.")
 
         del self.active_calls[receiver_id]
         del self.active_calls[caller_id]
 
     @nextcord.slash_command(name="hangup", description="Ends call.")
     async def hangup(self, interaction):
-        user_id = interaction.author.id
+        user_id = interaction.user.id
         if user_id not in self.active_calls:
-            await interaction.response.send_message(f"⚠️ {interaction.author.mention} **You're not in a call!**")
+            await interaction.response.send_message(f"⚠️ {interaction.user.mention} **You're not in a call!**")
             return
 
         partner_id = self.active_calls[user_id]
         partner = self.bot.get_user(partner_id)
 
         await interaction.response.send_message("❌ **Call Ended**\nYou have ended the call.")
-        await partner.send(f"❌ **Call Ended**\n{interaction.author.display_name} has ended the call.")
+        await partner.send(f"❌ **Call Ended**\n{interaction.user.display_name} has ended the call.")
 
         del self.active_calls[user_id]
         del self.active_calls[partner_id]
@@ -131,8 +131,8 @@ class PhoneCall(commands.Cog):
             return
 
         await report_channel.send(
-            f"🚨 **User Report**\n**Reporter:** {interaction.author.display_name} ({interaction.author.id})\n**Reported:** {member.display_name} ({member.id})\n**Reason:** {reason}")
-        await interaction.response.send_message(f"📩 {interaction.author.mention} **Your report has been submitted to the moderators!**")
+            f"🚨 **User Report**\n**Reporter:** {interaction.user.display_name} ({interaction.user.id})\n**Reported:** {member.display_name} ({member.id})\n**Reason:** {reason}")
+        await interaction.response.send_message(f"📩 {interaction.user.mention} **Your report has been submitted to the moderators!**")
 
 
 def setup(bot):
