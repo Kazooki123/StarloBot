@@ -43,11 +43,11 @@ class Animal(commands.Cog):
     async def animal_info(self, interaction: nextcord.Interaction, animal: str):
         """
         Send an animal random animal image of either a cat, dog, duck or panda with their facts.
-        Usage: !animal <animal_name>
+        Usage: /animal animal
         """
         animal = animal.lower()
         if animal not in ["cat", "dog", "duck", "panda"]:
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **Supported animals:** `cat, dog, duck, panda`")
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **Supported animals:** `cat, dog, duck, panda`")
             return
 
         fact = self.get_animal_fact(animal)

@@ -81,27 +81,31 @@ class MusicPlayer(commands.Cog):
         """Ensure the bot and command author are in a voice channel"""
         player = self.bot.lavalink.player_manager.create(interaction.guild.id)
         
-        if not interaction.author.voice or not interaction.author.voice.channel:
+        if not interaction.user.voice or not interaction.user.voice.channel:
             await interaction.response.send_message("Please join a voice channel first!")
             return False
-            
+
         if not player.is_connected:
-            permissions = interaction.author.voice.channel.permissions_for(interaction.guild.me)
+            permissions = interaction.user.voice.channel.permissions_for(interaction.guild.me)
             if not permissions.connect or not permissions.speak:
                 await interaction.response.send_message("I need permissions to join and speak in your voice channel!")
                 return False
-                
-            await self.bot.lavalink.connect(interaction.guild.id, interaction.author.voice.channel.id)
+
+            await self.bot.lavalink.connect(interaction.guild.id, interaction.user.voice.channel.id)
             player.store('channel', interaction.channel.id)
         else:
-            if int(player.channel_id) != interaction.author.voice.channel.id:
+            if int(player.channel_id) != interaction.user.voice.channel.id:
                 await interaction.response.send_message("You need to be in my voice channel to use this command!")
                 return False
-        
+
         return True
 
-    @nextcord.slash_command(name='play', aliases=['p'], description='Play a song')
-    async def play(self, interaction: nextcord.Interaction, *, query: str):
+    @nextcord.slash_command(name='play', description='Play a song')
+    async def play(
+        self,
+        interaction: nextcord.Interaction,
+        query: str = nextcord.SlashOption(description='Song name or URL to play'),
+    ):
         """Play a song from a given query or URL"""
         if not await self.ensure_voice(interaction):
             return
@@ -120,18 +124,18 @@ class MusicPlayer(commands.Cog):
         if results.load_type == 'PLAYLIST_LOADED':
             tracks = results.tracks
             for track in tracks:
-                player.add(requester=interaction.author.id, track=track)
-            
+                player.add(requester=interaction.user.id, track=track)
+
             await interaction.response.send_message(f'Added {len(tracks)} tracks from playlist {results.playlist_info.name}')
         else:
             track = results.tracks[0]
-            player.add(requester=interaction.author.id, track=track)
+            player.add(requester=interaction.user.id, track=track)
             await interaction.response.send_message(f'Added **{track.title}** to the queue')
 
         if not player.is_playing:
             await player.play()
 
-    @nextcord.slash_command(name='stop', aliases=['stp'], description='Stop the song from playing.')
+    @nextcord.slash_command(name='stop', description='Stop the song from playing.')
     async def stop(self, interaction: nextcord.Interaction):
         """Stop the player and clear the queue"""
         if not await self.ensure_voice(interaction):
@@ -144,7 +148,7 @@ class MusicPlayer(commands.Cog):
         await self.bot.lavalink.connect(interaction.guild.id, None)  # Disconnect from voice
         await interaction.response.send_message('Stopped playing and cleared the queue.')
 
-    @nextcord.slash_command(name='skip', aliases=['s'], description='Skip a song')
+    @nextcord.slash_command(name='skip', description='Skip a song')
     async def skip(self, interaction: nextcord.Interaction):
         """Skip the current song"""
         if not await self.ensure_voice(interaction):
@@ -158,7 +162,7 @@ class MusicPlayer(commands.Cog):
         await player.skip()
         await interaction.response.send_message('Skipped the current track.')
 
-    @nextcord.slash_command(name='queue', aliases=['q'], description='Displays the current Queue.')
+    @nextcord.slash_command(name='queue', description='Displays the current Queue.')
     async def queue(self, interaction: nextcord.Interaction):
         """Show the current queue"""
         if not await self.ensure_voice(interaction):
@@ -176,17 +180,21 @@ class MusicPlayer(commands.Cog):
         # Split into chunks if queue is too long
         queue_chunks = [queue_list[i:i + 10] for i in range(0, len(queue_list), 10)]
         current_page = 1
-        
+
+        # First page is the interaction response; the rest are followups
         for chunk in queue_chunks:
             embed = nextcord.Embed(
                 title=f'Queue - Page {current_page}/{len(queue_chunks)}',
                 description='\n'.join(chunk),
                 color=nextcord.Color.blue()
             )
-            await interaction.response.send_message(embed=embed)
+            if current_page == 1:
+                await interaction.response.send_message(embed=embed)
+            else:
+                await interaction.followup.send(embed=embed)
             current_page += 1
 
-    @nextcord.slash_command(name='pause', aliases=['pse'], description='Pause the current song.')
+    @nextcord.slash_command(name='pause', description='Pause the current song.')
     async def pause(self, interaction: nextcord.Interaction):
         """Pause the current track"""
         if not await self.ensure_voice(interaction):
@@ -203,7 +211,7 @@ class MusicPlayer(commands.Cog):
         await player.set_pause(True)
         await interaction.response.send_message('Paused the player.')
 
-    @nextcord.slash_command(name='resume', aliases=['rsm'], description='Resume the current song.')
+    @nextcord.slash_command(name='resume', description='Resume the current song.')
     async def resume(self, interaction: nextcord.Interaction):
         """Resume the current track"""
         if not await self.ensure_voice(interaction):
@@ -220,8 +228,12 @@ class MusicPlayer(commands.Cog):
         await player.set_pause(False)
         await interaction.response.send_message('Resumed the player.')
 
-    @nextcord.slash_command(name='volume', aliases=['vol'], description='Adjust the volume.')
-    async def volume(self, interaction: nextcord.Interaction, volume: int = None):
+    @nextcord.slash_command(name='volume', description='Adjust the volume.')
+    async def volume(
+        self,
+        interaction: nextcord.Interaction,
+        volume: int = nextcord.SlashOption(description='New volume (0-100). Leave empty to see the current volume.', min_value=0, max_value=100, required=False),
+    ):
         """Set the player volume (0-100)"""
         if not await self.ensure_voice(interaction):
             return

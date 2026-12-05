@@ -21,7 +21,7 @@ class Movies(commands.Cog):
         response = requests.get(url).json()
 
         if not response["results"]:
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **No movie found!**")
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **No movie found!**")
             return
 
         movie = response["results"][0]

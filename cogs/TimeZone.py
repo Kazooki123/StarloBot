@@ -15,7 +15,7 @@ class TimeZone(commands.Cog):
             data = response.json()
         
             if response.status_code == 400 or "error" in data:
-                await interaction.response.send_message(f"❌ {interaction.author.mention} **Cannot find {country_or_city}!** Please provide a valid country or city.")
+                await interaction.response.send_message(f"❌ {interaction.user.mention} **Cannot find {country_or_city}!** Please provide a valid country or city.")
             else:
                 timezone = data["timezone"]
                 current_time = datetime.strptime(data["datetime", "%Y-%m-%dT%H:%M:%S.%f%z"])

@@ -39,7 +39,7 @@ class Aesthetics(commands.Cog):
             color=nextcord.Color.purple()
         )
         embed.set_image(url=image_url)
-        embed.set_footer(text=f"Requested by {interaction.author.name}", icon_url=interaction.author.avatar.url)
+        embed.set_footer(text=f"Requested by {interaction.user.name}", icon_url=interaction.user.avatar.url)
         embed.timestamp = datetime.utcnow()
 
         await interaction.response.send_message(embed=embed)

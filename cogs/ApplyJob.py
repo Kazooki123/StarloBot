@@ -40,7 +40,7 @@ class ApplyJob(commands.Cog):
     @nextcord.slash_command(name="apply", description="Apply for a job.")
     async def apply(self, interaction: nextcord.Interaction, job: str):
         if job not in self.jobs_data["jobs"]:
-            await interaction.response.send_message("That job doesn't exist! Use !jobs to see available positions.")
+            await interaction.response.send_message("That job doesn't exist! Use /jobs to see available positions.")
             return
 
         # Check cooldown
@@ -128,7 +128,7 @@ class ApplyJob(commands.Cog):
             
             await interaction.response.send_message(embed=embed)
         else:
-            await interaction.response.send_message("You need to get a job first! Use !apply to apply for one.")
+            await interaction.response.send_message("You need to get a job first! Use /apply to apply for one.")
 
 
 def setup(bot):

@@ -143,7 +143,7 @@ class Empire(commands.Cog):
             await message.add_reaction("👑")
 
             def check(reaction, user):
-                return user.id == interaction.author.id and str(reaction.emoji) in ["🛡️", "👑"]
+                return user.id == interaction.user.id and str(reaction.emoji) in ["🛡️", "👑"]
 
             try:
                 reaction, user = await self.bot.wait_for('reaction_add', timeout=30.0, check=check)
@@ -170,9 +170,9 @@ class Empire(commands.Cog):
 
     @nextcord.slash_command(name="setempire", description="Set your own empire and have fun!")
     async def setempire(self, interaction, empire_name: str, continent: str):
-        user_id = str(interaction.author.id)
+        user_id = str(interaction.user.id)
         if user_id in self.empires:
-            await interaction.response.send_message("⚠️ **You already have an empire!** Use `!statempire` to **check its status.**")
+            await interaction.response.send_message("⚠️ **You already have an empire!** Use `/statempire` to **check its status.**")
             return
 
         if continent.capitalize() not in VALID_CONTINENTS:
@@ -200,14 +200,14 @@ class Empire(commands.Cog):
         await interaction.response.send_message(embed=embed)
         await asyncio.sleep(2)
         await interaction.response.send_message(
-            f"👀 {interaction.author.mention} **Do you know you can type:** `!empirehelp` for more Empire related commands?")
+            f"👀 {interaction.user.mention} **Do you know you can type:** `/empirehelp` for more Empire related commands?")
 
     @nextcord.slash_command(name="statempire", description="Shows the stats of your empire!")
     async def stat_empire(self, interaction):
         """Check your empire's stats with happiness indicator"""
-        user_id = str(interaction.author.id)
+        user_id = str(interaction.user.id)
         if user_id not in self.empires:
-            await interaction.response.send_message("❌ **You don't have an empire!** Use `!setempire <name> <continent>` to create one!")
+            await interaction.response.send_message("❌ **You don't have an empire!** Use `/setempire <name> <continent>` to create one!")
             return
 
         empire = self.empires[user_id]
@@ -236,31 +236,31 @@ class Empire(commands.Cog):
             color=nextcord.Color.gold()
         )
 
-        embed.add_field(name="!rename_empire", value="✍🏼 **Rename your Empire.** Usage: `!rename_empire <name>`",
+        embed.add_field(name="/rename_empire", value="✍🏼 **Rename your Empire.** Usage: `/rename_empire <name>`",
                         inline=True)
-        embed.add_field(name="!farm", value="🌾 **Farm food to feed people and workers in your Empire!**", inline=True)
-        embed.add_field(name="!harvest", value="🧑🏻‍🌾 **Harvest your crops and food!**", inline=True)
-        embed.add_field(name="!trade",
-                        value="💹 **Trade your gold, food and tools to someones else Empire!** Usage: `!trade <resources> <amount> @user`",
+        embed.add_field(name="/farm", value="🌾 **Farm food to feed people and workers in your Empire!**", inline=True)
+        embed.add_field(name="/harvest", value="🧑🏻‍🌾 **Harvest your crops and food!**", inline=True)
+        embed.add_field(name="/trade",
+                        value="💹 **Trade your gold, food and tools to someones else Empire!** Usage: `/trade <resources> <amount> @user`",
                         inline=True)
-        embed.add_field(name="!build",
-                        value="🛠️ **Build more structures into your Empire!** Usage: `!build <structure>`", inline=True)
-        embed.add_field(name="!expand", value="🗺️ **Expand your empire and grow more acres!**", inline=True)
-        embed.add_field(name="!tax", value="💳 **Tax your people and get gold.** Usage: `!tax 5`", inline=True)
-        embed.add_field(name="!attack", value="⚔️ **Attack another users Empire!**. Usage: `!attack @user`",
+        embed.add_field(name="/build",
+                        value="🛠️ **Build more structures into your Empire!** Usage: `/build <structure>`", inline=True)
+        embed.add_field(name="/expand", value="🗺️ **Expand your empire and grow more acres!**", inline=True)
+        embed.add_field(name="/tax", value="💳 **Tax your people and get gold.** Usage: `/tax 5`", inline=True)
+        embed.add_field(name="/attack", value="⚔️ **Attack another users Empire!**. Usage: `/attack @user`",
                         inline=True)
-        embed.add_field(name="!event", value="👀 **Trigger a Random Event in your Empire!**", inline=True)
-        embed.add_field(name="!disband", value="💔 **Collapse and Disband your own Empire...**", inline=True)
-        embed.add_field(name="!minegold", value="🪙 **Mine more gold for your Empire!**", inline=True)
-        embed.add_field(name="!treaty", value="🕊️ **Sign a peace treaty to your opponent.** Usage: `!treaty @user`",
+        embed.add_field(name="/event", value="👀 **Trigger a Random Event in your Empire!**", inline=True)
+        embed.add_field(name="/disband", value="💔 **Collapse and Disband your own Empire...**", inline=True)
+        embed.add_field(name="/minegold", value="🪙 **Mine more gold for your Empire!**", inline=True)
+        embed.add_field(name="/treaty", value="🕊️ **Sign a peace treaty to your opponent.** Usage: `/treaty @user`",
                         inline=True)
-        embed.add_field(name="!alliance",
-                        value="🤝 **Form an alliance between your Empire and someone else!** Usage: `!alliance @user`",
+        embed.add_field(name="/alliance",
+                        value="🤝 **Form an alliance between your Empire and someone else!** Usage: `/alliance @user`",
                         inline=True)
-        embed.add_field(name="!inviteempire", value="📩 **Invite a user to your empire!** Usage: `!inviteempire @user`",
+        embed.add_field(name="/inviteempire", value="📩 **Invite a user to your empire!** Usage: `/inviteempire @user`",
                         inline=True)
-        embed.add_field(name="!joinempire",
-                        value="🎯 **Join and accept someones empire invite!** Usage: `!joinempire <name>`", inline=True)
+        embed.add_field(name="/joinempire",
+                        value="🎯 **Join and accept someones empire invite!** Usage: `/joinempire <name>`", inline=True)
 
         await interaction.response.send_message(embed=embed)
 
@@ -269,24 +269,24 @@ class Empire(commands.Cog):
         """
         Rename your empire!
         """
-        user_id = str(interaction.author.id)
+        user_id = str(interaction.user.id)
         if user_id not in self.empires:
-            await interaction.response.send_message("❌ **You don't have an empire!** Use `!setempire <name> <continent>` to create one!")
+            await interaction.response.send_message("❌ **You don't have an empire!** Use `/setempire <name> <continent>` to create one!")
             return
 
         self.empires[user_id]["name"] = name
         await self.save_empires()
 
-        await interaction.response.send_message(f"🏰 **{interaction.author.mention} Has Renamed their Empire to:** {name}")
+        await interaction.response.send_message(f"🏰 **{interaction.user.mention} Has Renamed their Empire to:** {name}")
 
     @nextcord.slash_command(name="farm", description="Farm foods and crops for your empire!")
     async def farm(self, interaction: nextcord.Interaction):
         """
         Start farming to produce food!
         """
-        user_id = str(interaction.author.id)
+        user_id = str(interaction.user.id)
         if user_id not in self.empires:
-            await interaction.response.send_message("❌ **You don't have an empire!** Use `!setempire <name> <continent>` to create one!")
+            await interaction.response.send_message("❌ **You don't have an empire!** Use `/setempire <name> <continent>` to create one!")
             return
 
         if self.empires[user_id]["farming"]:
@@ -295,20 +295,20 @@ class Empire(commands.Cog):
 
         self.empires[user_id]["farming"] = True
         await self.save_empires()
-        await interaction.response.send_message(f"🌾 **{interaction.author.mention} You started farming!** Use `!harvest` after some time.")
+        await interaction.response.send_message(f"🌾 **{interaction.user.mention} You started farming!** Use `/harvest` after some time.")
 
     @nextcord.slash_command(name="harvest", description="Harvest your food and crops for your villagers!")
     async def harvest(self, interaction):
         """
         Harvest crops if farming is active.
         """
-        user_id = str(interaction.author.id)
+        user_id = str(interaction.user.id)
         if user_id not in self.empires:
-            await interaction.response.send_message("❌ **You don't have an empire!** Use `!setempire <name> <continent>` to create one!")
+            await interaction.response.send_message("❌ **You don't have an empire!** Use `/setempire <name> <continent>` to create one!")
             return
 
         if not self.empires[user_id]["farming"]:
-            await interaction.response.send_message("🌱 **Your farms are empty!** Use `!farm` first.")
+            await interaction.response.send_message("🌱 **Your farms are empty!** Use `/farm` first.")
             return
 
         food_gained = random.randint(100, 300)
@@ -324,9 +324,9 @@ class Empire(commands.Cog):
         """
         Construct buildings like farms, barracks, or houses.
         """
-        user_id = str(interaction.author.id)
+        user_id = str(interaction.user.id)
         if user_id not in self.empires:
-            await interaction.response.send_message("❌ **You don't have an empire!** Use `!setempire <name> <continent>` to create one!")
+            await interaction.response.send_message("❌ **You don't have an empire!** Use `/setempire <name> <continent>` to create one!")
             return
 
         structure = structure.lower()
@@ -345,18 +345,18 @@ class Empire(commands.Cog):
         resources["tools"] -= cost["tools"]
         await self.save_empires()
 
-        await interaction.response.send_message(f"🏗️ {interaction.author.mention} You built a **{structure}!** Resources updated.")
+        await interaction.response.send_message(f"🏗️ {interaction.user.mention} You built a **{structure}!** Resources updated.")
 
     @nextcord.slash_command(name="trade", description="Trade to another users empire!")
     async def trade(self, interaction, resource: str, amount: int, member: nextcord.Member):
         """
         Trade users with resources (only gold, food & tools)
         """
-        sender_id = str(interaction.author.id)
+        sender_id = str(interaction.user.id)
         receiver_id = str(member.id)
         resources = self.empires[sender_id]["resources"]
         if sender_id not in self.empires:
-            await interaction.response.send_message("❌ **You don't have an empire!** Use `!setempire <name> <continent>` to create one!")
+            await interaction.response.send_message("❌ **You don't have an empire!** Use `/setempire <name> <continent>` to create one!")
             return
 
         if receiver_id not in self.empires:
@@ -364,15 +364,15 @@ class Empire(commands.Cog):
             return
 
         if resource not in resources["gold", "food", "tools"]:
-            await interaction.response.send_message(f"❌ **{interaction.author.mention} You have invalid resource!** Available: **gold, food, tools**")
+            await interaction.response.send_message(f"❌ **{interaction.user.mention} You have invalid resource!** Available: **gold, food, tools**")
             return
 
         if amount <= 0:
-            await interaction.response.send_message(f"⚠️ **{interaction.author.mention} Your amount must be greater than zero!**")
+            await interaction.response.send_message(f"⚠️ **{interaction.user.mention} Your amount must be greater than zero!**")
             return
 
         if sender_id["resources"].get(resource, 0) < amount:
-            await interaction.response.send_message(f"❌ **{interaction.author.mention} You don't have enough {resource} to trade!**")
+            await interaction.response.send_message(f"❌ **{interaction.user.mention} You don't have enough {resource} to trade!**")
             return
 
         self.empires[sender_id]["resources"][resource] -= amount
@@ -380,16 +380,16 @@ class Empire(commands.Cog):
                                                                                                       0) + amount
         await self.save_empires()
 
-        await interaction.response.send_message(f"✅ **Trade Successful!** {interaction.author.name} sent {amount} {resource} to {member.name}!")
+        await interaction.response.send_message(f"✅ **Trade Successful!** {interaction.user.name} sent {amount} {resource} to {member.name}!")
 
     @nextcord.slash_command(name="minegold", description="Mine gold to gather more resources!")
     async def minegold(self, interaction):
         """
         Mine for a chance of gold!
         """
-        user_id = interaction.author.id
+        user_id = interaction.user.id
         if user_id not in self.empires:
-            await interaction.response.send_message("❌ **You don't have an empire!** Use `!setempire <name> <continent>` to create one!")
+            await interaction.response.send_message("❌ **You don't have an empire!** Use `/setempire <name> <continent>` to create one!")
             return
 
         gold_mined = 20
@@ -397,15 +397,15 @@ class Empire(commands.Cog):
         user_id["resources"]["gold"] = user_id["resources"].get("gold", 0) + gold_mined
         await self.save_empires()
 
-        await interaction.response.send_message(f"⛏️ **{interaction.author.mention} mined {gold_mined} gold!**")
+        await interaction.response.send_message(f"⛏️ **{interaction.user.mention} mined {gold_mined} gold!**")
 
     @nextcord.slash_command(name="treaty", description="Sign a peace treaty between two warring empires!")
     async def treaty(self, interaction, member: nextcord.Member):
         """
         Sign a peace treaty to stop a war.
-        Usage: !treaty @user
+        Usage: /treaty user
         """
-        sender_id = str(interaction.author.id)
+        sender_id = str(interaction.user.id)
         receiver_id = str(member.id)
 
         if sender_id not in self.empires or receiver_id not in self.empires:
@@ -416,16 +416,16 @@ class Empire(commands.Cog):
             self.empires[sender_id]["enemies"].remove(receiver_id)
             self.empires[receiver_id]["enemies"].remove(sender_id)
             await self.save_empires()
-            await interaction.response.send_message(f"🕊️ **Peace Treaty signed between {interaction.author.name} and {member.name}**")
+            await interaction.response.send_message(f"🕊️ **Peace Treaty signed between {interaction.user.name} and {member.name}**")
         else:
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **You are not at war with {member.name} Empire!**")
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **You are not at war with {member.name} Empire!**")
 
     @nextcord.slash_command(name="alliance", description="Form a alliance towards a users Empire!")
     async def alliance(self, interaction, member: nextcord.Member):
         """
         Form an alliance with another empire!
         """
-        sender_id = str(interaction.author.id)
+        sender_id = str(interaction.user.id)
         receiver_id = str(member.id)
 
         if sender_id not in self.empires or receiver_id not in self.empires:
@@ -440,7 +440,7 @@ class Empire(commands.Cog):
         self.empires[receiver_id].setdefault("allies", []).append(sender_id)
         await self.save_empires()
 
-        await interaction.response.send_message(f"✅ **{interaction.author.mention} and {member.name} have formed an alliance!**")
+        await interaction.response.send_message(f"✅ **{interaction.user.mention} and {member.name} have formed an alliance!**")
 
     @nextcord.slash_command(name="empiremarket", description="Market of your empire!")
     async def empire_market(self, interaction):
@@ -453,16 +453,16 @@ class Empire(commands.Cog):
         """
         Expand empire land by spending gold.
         """
-        user_id = str(interaction.author.id)
+        user_id = str(interaction.user.id)
         if user_id not in self.empires:
-            await interaction.response.send_message("❌ **You don't have an empire!** Use `!setempire <name> <continent>` to create one!")
+            await interaction.response.send_message("❌ **You don't have an empire!** Use `/setempire <name> <continent>` to create one!")
             return
 
         cost = 500
         resources = self.empires[user_id]["resources"]
 
         if resources["gold"] < cost:
-            await interaction.response.send_message(f"❌ **{interaction.author.mention} You don't have enough gold to expand!**")
+            await interaction.response.send_message(f"❌ **{interaction.user.mention} You don't have enough gold to expand!**")
             return
 
         resources["gold"] -= cost
@@ -470,17 +470,17 @@ class Empire(commands.Cog):
         await self.save_empires()
 
         await interaction.response.send_message(
-            f"🌄 **{interaction.author.mention} has expanded their land!** Its land is now `{resources['land']} acres`.")
+            f"🌄 **{interaction.user.mention} has expanded their land!** Its land is now `{resources['land']} acres`.")
 
     @nextcord.slash_command(name="recruit", description="Recruit soldiers for your empire!")
     async def recruit(self, interaction, amount: int):
         """
         Recruit soldiers using gold.
         """
-        user_id = str(interaction.author.id)
+        user_id = str(interaction.user.id)
 
         if user_id not in self.empires:
-            await interaction.response.send_message("❌ **You don't have an empire!** Use `!setempire <name> <continent>` to create one!")
+            await interaction.response.send_message("❌ **You don't have an empire!** Use `/setempire <name> <continent>` to create one!")
             return
 
         cost_per_soldier = 100
@@ -488,7 +488,7 @@ class Empire(commands.Cog):
         resources = self.empires[user_id]["resources"]
 
         if resources["gold"] < total_cost:
-            await interaction.response.send_message(f"❌ **{interaction.author.mention} You don't have enough gold to recruit!**")
+            await interaction.response.send_message(f"❌ **{interaction.user.mention} You don't have enough gold to recruit!**")
             return
 
         resources["gold"] -= total_cost
@@ -496,19 +496,19 @@ class Empire(commands.Cog):
         await self.save_empires()
 
         await interaction.response.send_message(
-            f"🛡️ **{interaction.author.mention} recruited {amount} soldiers!** His army now has: `{resources['soldiers']}` soldiers.")
+            f"🛡️ **{interaction.user.mention} recruited {amount} soldiers!** His army now has: `{resources['soldiers']}` soldiers.")
 
     @nextcord.slash_command(name="tax", description="Tax the people of your empire!")
     async def tax(self, interaction, amount: int):
         """Modified tax command to affect happiness"""
-        user_id = str(interaction.author.id)
+        user_id = str(interaction.user.id)
 
         if user_id not in self.empires:
-            await interaction.response.send_message("❌ **You don't have an empire!** Use `!setempire <name> <continent>` to create one!")
+            await interaction.response.send_message("❌ **You don't have an empire!** Use `/setempire <name> <continent>` to create one!")
             return
 
         if amount < 1 or amount > 100:
-            await interaction.response.send_message(f"❌ **{interaction.author.mention} Tax rate must be between 1% and 100%!**")
+            await interaction.response.send_message(f"❌ **{interaction.user.mention} Tax rate must be between 1% and 100%!**")
             return
 
         resources = self.empires[user_id]["resources"]
@@ -528,10 +528,10 @@ class Empire(commands.Cog):
         if await self.check_revolution(interaction, user_id):
             del self.empires[user_id]
             await self.save_empires()
-            await interaction.response.send_message("👋 Your empire has fallen to revolution! Use `!setempire` to start anew.")
+            await interaction.response.send_message("👋 Your empire has fallen to revolution! Use `/setempire` to start anew.")
             return
 
-        await interaction.response.send_message(f"💰 **{interaction.author.mention} collected {gold_gained} gold in taxes!**\n"
+        await interaction.response.send_message(f"💰 **{interaction.user.mention} collected {gold_gained} gold in taxes!**\n"
                        f"Happiness decreased by {happiness_loss} points.")
 
     @nextcord.slash_command(name="disband", description="Disband your empire!")
@@ -539,22 +539,22 @@ class Empire(commands.Cog):
         """
         Disband your empire!
         """
-        user_id = str(interaction.author.id)
+        user_id = str(interaction.user.id)
         if user_id not in self.empires:
-            await interaction.response.send_message("❌ **You don't have an empire!** Use `!setempire <name> <continent>` to create one!")
+            await interaction.response.send_message("❌ **You don't have an empire!** Use `/setempire <name> <continent>` to create one!")
             return
 
         self.empires[user_id]["resources"]["soldiers"] = 0
         await self.save_empires()
 
         await interaction.response.send_message(
-            f"👋 **{interaction.author.mention} has disbanded his empire!** His army now has: `{self.empires[user_id]['resources']['soldiers']}` soldiers.")
+            f"👋 **{interaction.user.mention} has disbanded his empire!** His army now has: `{self.empires[user_id]['resources']['soldiers']}` soldiers.")
 
     @nextcord.slash_command(name="event", description="Trigger a random event in your empire!")
     async def event(self, interaction):
-        user_id = str(interaction.author.id)
+        user_id = str(interaction.user.id)
         if user_id not in self.empires:
-            await interaction.response.send_message("❌ **You don't have an empire!** Use `!setempire <name> <continent>` to create one!")
+            await interaction.response.send_message("❌ **You don't have an empire!** Use `/setempire <name> <continent>` to create one!")
             return
 
         event = random.choice(self.events["events"])
@@ -571,11 +571,11 @@ class Empire(commands.Cog):
         """
         Attack another empire and steal gold!
         """
-        attacker_id = str(interaction.author.id)
+        attacker_id = str(interaction.user.id)
         target_id = str(target.id)
 
         if attacker_id not in self.empires or target_id not in self.empires:
-            await interaction.response.send_message("⚠️ **Both players MUST have an empire to fight!** Use `!setempire` first.")
+            await interaction.response.send_message("⚠️ **Both players MUST have an empire to fight!** Use `/setempire` first.")
             return
 
         attacker_soldiers = self.empires[attacker_id]["resources"]["soldiers"]
@@ -601,7 +601,7 @@ class Empire(commands.Cog):
             await self.save_empires()
 
             await interaction.response.send_message(
-                f"⚔️ **Battle Result:** {interaction.author.mention} won and stole {stolen_gold} **gold** from {target.mention}!🤺")
+                f"⚔️ **Battle Result:** {interaction.user.mention} won and stole {stolen_gold} **gold** from {target.mention}!🤺")
         else:
             await interaction.response.send_message(f"⚔️ **Battle Result:** {target.mention} defended **successfully!** No gold was stolen.")
 
@@ -610,11 +610,11 @@ class Empire(commands.Cog):
         """
         Invite another player to your empire!
         """
-        owner_id = str(interaction.author.id)
+        owner_id = str(interaction.user.id)
         target_id = str(user.id)
 
         if owner_id not in self.empires:
-            await interaction.response.send_message("❌ **You don't have an empire!** Use `!setempire <name> <continent>` to create one!")
+            await interaction.response.send_message("❌ **You don't have an empire!** Use `/setempire <name> <continent>` to create one!")
             return
 
         if target_id in self.empires:
@@ -623,24 +623,24 @@ class Empire(commands.Cog):
 
         empire_name = self.empires[owner_id]["name"]
         await interaction.response.send_message(
-            f"📜 {user.mention}, you have been invited to join **{empire_name}**! Use `!joinempire {empire_name}` to accept!")
+            f"📜 {user.mention}, you have been invited to join **{empire_name}**! Use `/joinempire {empire_name}` to accept!")
 
     @nextcord.slash_command(name="joinempire", description="Join a users empire!")
     async def join_empire(self, interaction, empire_name: str):
         """
         Join an existing empire!
         """
-        user_id = str(interaction.author.id)
+        user_id = str(interaction.user.id)
 
         if user_id in self.empires:
-            await interaction.response.send_message("❌ **You already have an empire!** Use `!statempire` to check it.")
+            await interaction.response.send_message("❌ **You already have an empire!** Use `/statempire` to check it.")
             return
 
         for owner_id, empire in self.empires.items():
             if empire["name"].lower() == empire_name.lower():
                 self.empires[user_id] = empire
                 await self.save_empires()
-                await interaction.response.send_message(f"🥂 {interaction.author.mention} has joined **{empire_name}**!")
+                await interaction.response.send_message(f"🥂 {interaction.user.mention} has joined **{empire_name}**!")
                 return
 
         await interaction.response.send_message("⚠️ That **Empire** does not exist!")

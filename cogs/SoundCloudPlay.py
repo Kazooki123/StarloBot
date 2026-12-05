@@ -134,7 +134,7 @@ class SoundCloudPlayer(commands.Cog):
             )
             return await interaction.response.send_message(embed=embed)
 
-        if not interaction.author.voice:
+        if not interaction.user.voice:
             embed = nextcord.Embed(
                 title="Error",
                 description="You need to be in a voice channel to use this command",
@@ -166,7 +166,7 @@ class SoundCloudPlayer(commands.Cog):
         voice_client = self.get_voice_client(guild_id)
         if not voice_client or not voice_client.is_connected():
             try:
-                voice_client = await interaction.author.voice.channel.connect()
+                voice_client = await interaction.user.voice.channel.connect()
                 self.voice_clients[guild_id] = voice_client
             except Exception as e:
                 embed = nextcord.Embed(
@@ -343,7 +343,7 @@ class SoundCloudPlayer(commands.Cog):
 
     @nextcord.slash_command(name="addplaylist")
     async def addplaylist(self, interaction, name, *, query):
-        user_id = interaction.author.id
+        user_id = interaction.user.id
 
         if user_id not in self.playlist_storage:
             self.playlist_storage[user_id] = {}
@@ -377,7 +377,7 @@ class SoundCloudPlayer(commands.Cog):
 
     @nextcord.slash_command(name="playlist")
     async def playlist(self, interaction, name=None):
-        user_id = interaction.author.id
+        user_id = interaction.user.id
 
         if user_id not in self.playlist_storage or not self.playlist_storage[user_id]:
             embed = nextcord.Embed(
@@ -398,7 +398,7 @@ class SoundCloudPlayer(commands.Cog):
                 playlist_list += f"**{playlist_name}** - {len(tracks)} track(s)\n"
 
             embed.description = playlist_list or "You don't have any saved playlists"
-            embed.set_footer(text="Use !playlist [name] to view a specific playlist")
+            embed.set_footer(text="Use /playlist name to view a specific playlist")
 
             return await interaction.response.send_message(embed=embed)
 
@@ -433,13 +433,13 @@ class SoundCloudPlayer(commands.Cog):
             inline=False
         )
 
-        embed.set_footer(text="Use !playplaylist [name] to play this playlist")
+        embed.set_footer(text="Use /playplaylist name to play this playlist")
 
         await interaction.response.send_message(embed=embed)
 
     @nextcord.slash_command(name="playplaylist")
     async def playplaylist(self, interaction, name):
-        user_id = interaction.author.id
+        user_id = interaction.user.id
 
         if user_id not in self.playlist_storage or not self.playlist_storage[user_id]:
             embed = nextcord.Embed(
@@ -465,7 +465,7 @@ class SoundCloudPlayer(commands.Cog):
             )
             return await interaction.response.send_message(embed=embed)
 
-        if not interaction.author.voice:
+        if not interaction.user.voice:
             embed = nextcord.Embed(
                 title="Error",
                 description="You need to be in a voice channel to use this command",
@@ -485,7 +485,7 @@ class SoundCloudPlayer(commands.Cog):
         voice_client = self.get_voice_client(guild_id)
         if not voice_client or not voice_client.is_connected():
             try:
-                voice_client = await interaction.author.voice.channel.connect()
+                voice_client = await interaction.user.voice.channel.connect()
                 self.voice_clients[guild_id] = voice_client
             except Exception as e:
                 embed = nextcord.Embed(
@@ -509,7 +509,7 @@ class SoundCloudPlayer(commands.Cog):
 
     @nextcord.slash_command(name="removeplaylist")
     async def removeplaylist(self, interaction, name):
-        user_id = interaction.author.id
+        user_id = interaction.user.id
 
         if user_id not in self.playlist_storage or name not in self.playlist_storage[user_id]:
             embed = nextcord.Embed(

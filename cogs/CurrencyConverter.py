@@ -17,7 +17,7 @@ class CurrencyConverter(commands.Cog):
     async def convert_currency(self, interaction, amount: float, from_currency: str, to_currency: str):
         """
         Convert currency in real time!
-        Usage: !convert 15 usd php
+        Usage: /convert 15 usd php
         """
         from_currency = from_currency.upper()
         to_currency = to_currency.upper()
@@ -26,7 +26,7 @@ class CurrencyConverter(commands.Cog):
         response = requests.get(url).json()
 
         if response["result"] != "success":
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **Invalid currency code or API error!**")
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **Invalid currency code or API error!**")
             return
 
         if to_currency not in response["conversion_rates"]:

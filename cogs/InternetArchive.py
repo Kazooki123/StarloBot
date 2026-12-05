@@ -96,7 +96,11 @@ class InternetArchive(commands.Cog):
         self.bot = bot
 
     @nextcord.slash_command(name="archive", description="searches through internet archive and displays metadata")
-    async def search_archive(interaction: nextcord.Interaction, *, query: str):
+    async def search_archive(
+        self,
+        interaction: nextcord.Interaction,
+        query: str = nextcord.SlashOption(description="What to search for in the Internet Archive"),
+    ):
         try:
             search_url = f"https://archive.org/advancedsearch.php?q={quote(query)}&fl[]=identifier,title,description,date,mediatype,creator,subject&sort[]=downloads+desc&rows=1&page=1&output=json"
             
@@ -125,8 +129,12 @@ class InternetArchive(commands.Cog):
             await interaction.response.send_message(f"🛑 An error occurred: {e}")
             
     @nextcord.slash_command(name="archiveid", description="Gets the IA item by identifier.")
-    async def archive_by_id(interaction: nextcord.Interaction, identifier: str):
-        """Usage: !archiveid <identifier>"""
+    async def archive_by_id(
+        self,
+        interaction: nextcord.Interaction,
+        identifier: str = nextcord.SlashOption(description="The Internet Archive item identifier"),
+    ):
+        """Usage: /archiveid identifier"""
         async with aiohttp.ClientSession() as session:
             try:
                 await interaction.response.send_message(f"📦 Fetching item: **{identifier}**...")

@@ -13,19 +13,19 @@ class AFK(commands.Cog):
     async def afk(self, interaction: nextcord.Interaction, *, reason="AFK"):
         """
         Marks a user as AFK with an optional reason.
-        Usage: !afk [reason]
+        Usage: /afk reason
         """
-        if interaction.author.id in self.afk_users:
+        if interaction.user.id in self.afk_users:
             return
             
-        self.afk_users[interaction.author.id] = {
+        self.afk_users[interaction.user.id] = {
             'reason': reason,
             'time': datetime.datetime.utcnow()
         }
     
         embed = nextcord.Embed(
             title="🌙 AFK Status Set",
-            description=f"{interaction.author.mention} is now AFK",
+            description=f"{interaction.user.mention} is now AFK",
             color=nextcord.Color.blue()
         )
         embed.add_field(name="Reason", value=reason)
@@ -33,10 +33,10 @@ class AFK(commands.Cog):
         await interaction.response.send_message(embed=embed)
       
         try:
-            if interaction.author.guild_permissions.change_nickname:
-                original_name = interaction.author.display_name
+            if interaction.user.guild_permissions.change_nickname:
+                original_name = interaction.user.display_name
                 if not original_name.startswith("[AFK] "):
-                    await interaction.author.edit(nick=f"[AFK] {original_name}")
+                    await interaction.user.edit(nick=f"[AFK] {original_name}")
         except Exception as e:
             print(f"Could not update nickname: {e}")
         

@@ -1,7 +1,7 @@
 import os
 import asyncio
 import nextcord
-from nextcord.ext import commands
+from nextcord.ext import commands, application_checks
 from utils.DbHandler import db_handler
 
 
@@ -108,9 +108,13 @@ class SwearJar(commands.Cog):
 
             await message.channel.send(f"**{message.author.display_name}** has sworn {count} times.")
     
-    @nextcord.slash_command(name="swears")
-    async def check_swears(self, interaction, member: nextcord.Member = None):
-        target = member or interaction.author
+    @nextcord.slash_command(name="swears", description="Check how many times a member has sworn")
+    async def check_swears(
+        self,
+        interaction: nextcord.Interaction,
+        member: nextcord.Member = nextcord.SlashOption(description="Member to check (defaults to you)", required=False),
+    ):
+        target = member or interaction.user
         count = await self.get_swear_count(target.id, interaction.guild.id)
         
         if count == 0:
@@ -118,14 +122,33 @@ class SwearJar(commands.Cog):
         else:
             await interaction.response.send_message(f"**{target.display_name}** has swear {count} times.")
     
-    @nextcord.slash_command(name="resetswears")
-    @commands.has_permissions(manage_messages=True)
-    async def reset_swears(self, interaction, member: nextcord.Member):
+    @nextcord.slash_command(name="resetswears", description="Reset a member's swear count (Manage Messages required)")
+    @application_checks.has_permissions(manage_messages=True)
+    async def reset_swears(
+        self,
+        interaction: nextcord.Interaction,
+        member: nextcord.Member = nextcord.SlashOption(description="Member whose count gets reset"),
+    ):
         await self.reset_swear_count(member.id, interaction.guild.id)
         await interaction.response.send_message(f"Reset swear count for **{member.display_name}**.")
+
+    @reset_swears.error
+    async def reset_swears_error(self, interaction: nextcord.Interaction, error):
+        """Tell the user when they lack the Manage Messages permission."""
+        if isinstance(error, application_checks.ApplicationMissingPermissions):
+            await interaction.response.send_message(
+                "❌ **You need the Manage Messages permission to use this command!**",
+                ephemeral=True,
+            )
+        else:
+            raise error
     
-    @nextcord.slash_command(name="topswearers")
-    async def top_swearers(self, interaction, limit: int = 5):
+    @nextcord.slash_command(name="topswearers", description="Show the top swearers of this server")
+    async def top_swearers(
+        self,
+        interaction: nextcord.Interaction,
+        limit: int = nextcord.SlashOption(description="How many members to show", default=5, min_value=1, max_value=25),
+    ):
         await self.db_ready.wait()
         if limit < 1:
             await interaction.response.send_message("Please provide a positive number.")

@@ -78,12 +78,20 @@ class FlagQuiz(commands.Cog):
         return row["score"] if row else 0
 
     @nextcord.slash_command(name="flagquiz", description="Start a flag quiz guessing!")
-    async def flagquiz(self, interaction, action: str = None):
-        user_id = interaction.author.id
+    async def flagquiz(
+        self,
+        interaction,
+        action: str = nextcord.SlashOption(
+            description="What do you want to do?",
+            choices=["start", "leaderboard"],
+            default="start",
+        ),
+    ):
+        user_id = interaction.user.id
 
         if action == "start":
             if user_id in self.active_games:
-                await interaction.response.send_message(f"❌ {interaction.author.mention} **You're already playing a flag quiz!")
+                await interaction.response.send_message(f"❌ {interaction.user.mention} **You're already playing a flag quiz!")
                 return
 
             country, flag = random.choice(list(FLAG_DATA.items()))
@@ -93,7 +101,7 @@ class FlagQuiz(commands.Cog):
         elif action == "leaderboard":
             await self.show_leaderboard(interaction)
         else:
-            await interaction.response.send_message("Usage: `!flagquiz start` or `!flagquiz leaderboard`")
+            await interaction.response.send_message("Usage: `/flagquiz action:start` or `/flagquiz action:leaderboard`")
 
     @commands.Cog.listener()
     async def on_message(self, message):

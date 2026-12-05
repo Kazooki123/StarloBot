@@ -23,16 +23,16 @@ class CompanyTycoon(commands.Cog):
 
     @nextcord.slash_command(name="startcompany", description="Start your company now!")
     async def start_company(self, interaction: nextcord.Interaction, company_name: str, industry: str):
-        user_id = interaction.author.id
+        user_id = interaction.user.id
 
         if company_exist(user_id):
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **You already own a company!**")
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **You already own a company!**")
             return
         
         valid_industries = ["Technology", "Finance", "Retail", "Healthcare", "Manufacturing", "Entertainment"]
         
         if industry not in valid_industries:
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **That's an Invalid Industry!** Choose from: `{','.join(valid_industries)}`")
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **That's an Invalid Industry!** Choose from: `{','.join(valid_industries)}`")
             return
         
         cur.execute(
@@ -41,13 +41,13 @@ class CompanyTycoon(commands.Cog):
         )
         conn.commit()
         
-        await interaction.response.send_message(f"✅ {interaction.author.mention} **You have successfully started your company!**")
+        await interaction.response.send_message(f"✅ {interaction.user.mention} **You have successfully started your company!**")
         await interaction.response.send_message(f"📝 Company Name: {company_name}")
         await interaction.response.send_message(f"🏭 Industry: {industry}")
         
     @nextcord.slash_command(name="companyinfo", description="Check your company info and more!")
     async def company_info(self, interaction: nextcord.Interaction):
-        user_id = interaction.author.id
+        user_id = interaction.user.id
         
         cur.execute(
             "SELECT company_name, industry, funds, employees, reputation FROM companies WHERE user_id = %s",
@@ -56,7 +56,7 @@ class CompanyTycoon(commands.Cog):
         company = cur.fetchone()
         
         if not company:
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **You don't own a company!**")
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **You don't own a company!**")
             return
         
         company_name, industry, funds, employees, reputation = company

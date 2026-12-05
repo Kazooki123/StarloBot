@@ -2,10 +2,15 @@ import asyncio
 import json
 import os
 import random
+import time
 from typing import Optional
 
 import nextcord
 from nextcord.ext import commands
+
+
+# Simple per-user cooldown (nextcord has no built-in cooldown for slash commands).
+QUIZ_COOLDOWN_SECONDS = 30
 
 
 def load_quiz_data() -> dict:
@@ -32,6 +37,7 @@ class EmojiQuiz(commands.Cog):
         self.bot = bot
         self.emoji_quiz_data = load_quiz_data()
         self.active_games = {}
+        self._last_used = {}  # {user_id: monotonic_timestamp}
 
     def get_random_question(self) -> Optional[dict]:
         if not self.emoji_quiz_data.get("questions"):
@@ -39,10 +45,21 @@ class EmojiQuiz(commands.Cog):
         return random.choice(self.emoji_quiz_data["questions"])
 
     @nextcord.slash_command(name="emojiquiz", description="Start an emoji quiz!")
-    @commands.cooldown(1, 30, commands.BucketType.user)
     async def emojiquiz(self, interaction: nextcord.Interaction):
+        # Manual per-user cooldown (a slash command cannot use commands.cooldown)
+        now = time.monotonic()
+        last = self._last_used.get(interaction.user.id)
+        if last is not None and now - last < QUIZ_COOLDOWN_SECONDS:
+            remaining = QUIZ_COOLDOWN_SECONDS - (now - last)
+            await interaction.response.send_message(
+                f"Please wait **{remaining:.1f} seconds** before using this command again!",
+                ephemeral=True,
+            )
+            return
+        self._last_used[interaction.user.id] = now
+
         # Check if user is already in a game
-        if interaction.author.id in self.active_games:
+        if interaction.user.id in self.active_games:
             await interaction.response.send_message("You already have an active quiz! Finish that one first.")
             return
 
@@ -52,10 +69,10 @@ class EmojiQuiz(commands.Cog):
             await interaction.response.send_message("Sorry, no quiz questions are available right now!")
             return
 
-        self.active_games[interaction.author.id] = True
+        self.active_games[interaction.user.id] = True
 
         try:
-            # Create and send the quiz embed
+            # Create and send the quiz embed — this is the ONLY direct response
             embed = nextcord.Embed(
                 title="🎮 Emoji Quiz",
                 description=f"Guess the word represented by these emojis:\n\n{' '.join(question['emojis'])}",
@@ -68,7 +85,7 @@ class EmojiQuiz(commands.Cog):
 
             def check(message):
                 return (
-                        message.author == interaction.author
+                        message.author == interaction.user
                         and message.channel == interaction.channel
                         and len(message.content) > 0
                 )
@@ -81,11 +98,12 @@ class EmojiQuiz(commands.Cog):
                     check=check
                 )
 
-                # Check if the answer is correct
+                # Check if the answer is correct — sent via followup, the
+                # interaction was already answered above
                 if guess.content.lower() == question['answer'].lower():
                     result_embed = nextcord.Embed(
                         title="🎉 Correct!",
-                        description=f"Congratulations {interaction.author.mention}! You got it right!",
+                        description=f"Congratulations {interaction.user.mention}! You got it right!",
                         color=nextcord.Color.green()
                     )
                 else:
@@ -95,7 +113,7 @@ class EmojiQuiz(commands.Cog):
                         color=nextcord.Color.red()
                     )
 
-                await interaction.response.send_message(embed=result_embed)
+                await interaction.followup.send(embed=result_embed)
 
             except asyncio.TimeoutError:
                 timeout_embed = nextcord.Embed(
@@ -103,7 +121,7 @@ class EmojiQuiz(commands.Cog):
                     description=f"The correct answer was: **{question['answer']}**",
                     color=nextcord.Color.orange()
                 )
-                await interaction.response.send_message(embed=timeout_embed)
+                await interaction.followup.send(embed=timeout_embed)
 
         except Exception as e:
             error_embed = nextcord.Embed(
@@ -111,19 +129,17 @@ class EmojiQuiz(commands.Cog):
                 description="Sorry, something went wrong with the quiz.",
                 color=nextcord.Color.red()
             )
-            await interaction.response.send_message(embed=error_embed)
+            try:
+                if interaction.response.is_done():
+                    await interaction.followup.send(embed=error_embed)
+                else:
+                    await interaction.response.send_message(embed=error_embed)
+            except Exception:
+                pass
             print(f"Error in emoji quiz: {e}")
 
         finally:
-            self.active_games.pop(interaction.author.id, None)
-
-    @emojiquiz.error
-    async def emojiquiz_error(self, interaction: nextcord.Interaction, error):
-        """Handle errors for the emojiquiz command."""
-        if isinstance(error, commands.CommandOnCooldown):
-            await interaction.response.send_message(f"Please wait **{error.retry_after:.1f} seconds** before using this command again!")
-        else:
-            await interaction.response.send_message(f"An error occurred: {str(error)}")
+            self.active_games.pop(interaction.user.id, None)
 
 
 def setup(bot):

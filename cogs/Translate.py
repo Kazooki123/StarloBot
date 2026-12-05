@@ -18,12 +18,12 @@ class Translate(commands.Cog):
     async def translate(self, interaction, target_lang: str, *, text: str):
         """
         Translate texts to the specified language.
-        Usage: !translate <language_code> <text>
-        Example: !translate es Hello, how are you?
+        Usage: /translate language_code text
+        Example: /translate language_code:es text:Hello, how are you?
         """
         supported_langs = ["en", "es", "fr", "de", "it", "ru", "zh", "ja", "ko"]
         if target_lang not in supported_langs:
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **Unsupported language!** Try: {','.join(supported_langs)}")
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **Unsupported language!** Try: {','.join(supported_langs)}")
             return
         
         try:
