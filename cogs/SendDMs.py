@@ -3,13 +3,20 @@ from nextcord.ext import commands
 import re
 import json
 import os
+import time
+
 
 BADWORDS_JSON = os.path.join(os.path.dirname(__file__), '..', 'json', 'badwords.json')
+
+# Simple per-user cooldown (seconds between uses of a command).
+# nextcord has no built-in cooldown for slash commands, so we track it manually.
+COOLDOWN_SECONDS = 10
 
 
 class SendDM(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+        self._last_used = {}  # {(user_id, command_name): monotonic_timestamp}
 
         try:
             with open(BADWORDS_JSON, 'r') as f:
@@ -26,16 +33,34 @@ class SendDM(commands.Cog):
             filtered = re.sub(pattern, r'||\1||', filtered, flags=re.IGNORECASE)
         return filtered
 
-    @nextcord.slash_command(name="dm")
-    @commands.cooldown(1, 10, commands.BucketType.user)
-    async def dm(self, interaction, member: nextcord.Member, *, message: str):
-        anonymous = False
-        if " | anonymous" in message.lower():
-            anonymous = True
-            message = message.lower().replace(" | anonymous", "")
+    def on_cooldown(self, interaction) -> float:
+        """Returns remaining cooldown in seconds, or 0.0 and starts a new one."""
+        key = (interaction.user.id, interaction.data.get('name'))
+        now = time.monotonic()
+        last = self._last_used.get(key)
+        if last is not None and now - last < COOLDOWN_SECONDS:
+            return COOLDOWN_SECONDS - (now - last)
+        self._last_used[key] = now
+        return 0.0
+
+    @nextcord.slash_command(name="dm", description="Send an anonymous or signed DM to a server member")
+    async def dm(
+        self,
+        interaction: nextcord.Interaction,
+        member: nextcord.Member = nextcord.SlashOption(description="Member who receives the DM"),
+        message: str = nextcord.SlashOption(description="The message to send", max_length=1500),
+        anonymous: bool = nextcord.SlashOption(description="Hide your name from the message?", default=False),
+    ):
+        remaining = self.on_cooldown(interaction)
+        if remaining > 0:
+            await interaction.response.send_message(
+                f"⏳ **Slow down!** Try again in **{remaining:.1f} seconds**.",
+                ephemeral=True,
+            )
+            return
 
         # Prevent self-DMs
-        if interaction.author.id == member.id:
+        if interaction.user.id == member.id:
             await interaction.response.send_message("❌ **Error:** You can't send DMs to yourself!")
             return
 
@@ -46,7 +71,7 @@ class SendDM(commands.Cog):
                 await member.send(f"📩 **Anonymous Message**\n{filtered_message}")
                 sender_feedback = "anonymously"
             else:
-                await member.send(f"📩 **Message from {interaction.author.display_name}**\n{filtered_message}")
+                await member.send(f"📩 **Message from {interaction.user.display_name}**\n{filtered_message}")
                 sender_feedback = "with your name visible"
 
             if filtered_message != message:
@@ -54,25 +79,18 @@ class SendDM(commands.Cog):
             else:
                 await interaction.response.send_message(f"✅ **Message sent {sender_feedback}!**")
 
-            try:
-                await interaction.message.delete()
-            except:
-                pass
-
         except nextcord.Forbidden:
             await interaction.response.send_message("❌ **Cannot send DM.** User may have DMs disabled or blocked the bot.")
 
-    @nextcord.slash_command(name="reply")
-    @commands.cooldown(1, 10, commands.BucketType.user)
-    async def reply(self, interaction, *, message: str):
+    @nextcord.slash_command(name="reply", description="Reply to your ongoing DM conversation with the bot")
+    async def reply(
+        self,
+        interaction: nextcord.Interaction,
+        message: str = nextcord.SlashOption(description="The message to reply with", max_length=1500),
+    ):
         if not isinstance(interaction.channel, nextcord.DMChannel):
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **This command can only be used in DMs with the bot!**")
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **This command can only be used in DMs with the bot!**")
             return
-
-        anonymous = False
-        if " | anonymous" in message.lower():
-            anonymous = True
-            message = message.lower().replace(" | anonymous", "")
 
         filtered_message = self.filter_message(message)
 
