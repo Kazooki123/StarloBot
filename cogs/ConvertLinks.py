@@ -19,7 +19,7 @@ class ConvertLinks(commands.Cog):
             embed.set_image(url=link)
             await interaction.response.send_message(embed=embed)
         except Exception as e:
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **Invalid image link provided:** {e}")
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **Invalid image link provided:** {e}")
 
     @nextcord.slash_command(name="link2video", description="Convert a Youtube video url into a actual file video!")
     async def link_to_video(self, interaction, link: str):
@@ -29,13 +29,13 @@ class ConvertLinks(commands.Cog):
             video_path = video.download()
 
             await interaction.response.send_message(
-                f"📽️ {interaction.author.mention} **Here is your Video! :3**",
+                f"📽️ {interaction.user.mention} **Here is your Video! :3**",
                 file=nextcord.File(video_path)
             )
 
             os.remove(video_path)
         except Exception as e:
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **An error occurred while processing the video:** {e}")
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **An error occurred while processing the video:** {e}")
 
 
 def setup(bot):

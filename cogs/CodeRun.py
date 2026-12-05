@@ -39,23 +39,23 @@ class CodeRun(commands.Cog):
     async def code_run(self, interaction, language: str = None):
         """
         Runs code in the specified programming language
-        Usage: !code [language]
+        Usage: /code language
         """
         if language is None:
             supported_langs = ", ".join(f"`{lang}`" for lang in self.language_ids.keys())
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **Please specify a language.** Supported languages: {supported_langs}")
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **Please specify a language.** Supported languages: {supported_langs}")
             return
 
         language = language.lower()
         if language not in self.language_ids:
             supported_langs = ", ".join(f"`{lang}`" for lang in self.language_ids.keys())
-            await interaction.response.send_message(f"❌ {interaction.author.mention} **Unsupported language.** Supported languages: {supported_langs}")
+            await interaction.response.send_message(f"❌ {interaction.user.mention} **Unsupported language.** Supported languages: {supported_langs}")
             return
 
         prompt_message = await interaction.response.send_message(f"**Please type the {language} code here**")
 
         def check(message):
-            return message.author == interaction.author and message.channel == interaction.channel
+            return message.author == interaction.user and message.channel == interaction.channel
 
         try:
             code_message = await self.bot.wait_for('message', check=check, timeout=300)
